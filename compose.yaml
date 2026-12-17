@@ -1,0 +1,15 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: cloudops-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - cloudops-mysql:/var/lib/mysql
+
+volumes:
+  cloudops-mysql:

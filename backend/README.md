@@ -1,124 +1,168 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+### 1. NestJS Backend Directory Structure (`backend/`)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+```text
+backend/
+├── src/
+│   ├── common/
+│   │   ├── decorators/
+│   │   │   ├── current-user.decorator.ts      # Extracts req.user from JWT payload
+│   │   │   └── roles.decorator.ts             # @Roles(Role.ADMIN, Role.DEVOPS)
+│   │   ├── enums/
+│   │   │   ├── role.enum.ts                   # ADMIN | DEVOPS | VIEWER
+│   │   │   ├── server-status.enum.ts          # ONLINE | OFFLINE | MAINTENANCE
+│   │   │   ├── app-status.enum.ts             # RUNNING | STOPPED | DEPLOYING | ERROR
+│   │   │   ├── environment-type.enum.ts       # DEV | STAGING | PROD
+│   │   │   ├── alert-severity.enum.ts         # LOW | MEDIUM | HIGH | CRITICAL
+│   │   │   └── alert-status.enum.ts           # OPEN | ACKNOWLEDGED | RESOLVED
+│   │   ├── filters/
+│   │   │   └── http-exception.filter.ts       # Consistent JSON error envelope
+│   │   └── guards/
+│   │       ├── jwt-auth.guard.ts              # Global/route Passport JWT guard
+│   │       └── roles.guard.ts                 # Checks @Roles() against req.user.role
+│   ├── config/
+│   │   ├── database.config.ts                 # TypeORM + mysql2 configuration
+│   │   └── jwt.config.ts                      # JWT secret & expiration config
+│   ├── database/
+│   │   └── seeds/
+│   │       └── seed.ts                        # Initial Admin user + sample demo data
+│   ├── modules/
+│   │   ├── auth/
+│   │   │   ├── dto/                           # login.dto.ts, register.dto.ts
+│   │   │   ├── strategies/                    # jwt.strategy.ts
+│   │   │   ├── auth.controller.ts
+│   │   │   ├── auth.service.ts
+│   │   │   └── auth.module.ts
+│   │   ├── users/
+│   │   │   ├── dto/                           # create-user.dto.ts, update-user.dto.ts, update-role.dto.ts
+│   │   │   ├── entities/
+│   │   │   │   └── user.entity.ts             # id, email, password, fullName, role, teams[]
+│   │   │   ├── users.controller.ts
+│   │   │   ├── users.service.ts
+│   │   │   └── users.module.ts
+│   │   ├── teams/
+│   │   │   ├── dto/                           # create-team.dto.ts, manage-members.dto.ts
+│   │   │   ├── entities/
+│   │   │   │   └── team.entity.ts             # id, name, @ManyToMany users, @OneToMany projects
+│   │   │   ├── teams.controller.ts
+│   │   │   ├── teams.service.ts
+│   │   │   └── teams.module.ts
+│   │   ├── projects/
+│   │   │   ├── dto/                           # create-project.dto.ts, create-environment.dto.ts
+│   │   │   ├── entities/
+│   │   │   │   ├── project.entity.ts          # id, name, description, createdAt, team, environments[], servers[]
+│   │   │   │   └── environment.entity.ts      # id, name, type, project, applications[]
+│   │   │   ├── projects.controller.ts
+│   │   │   ├── projects.service.ts
+│   │   │   └── projects.module.ts
+│   │   ├── servers/
+│   │   │   ├── dto/                           # create-server.dto.ts, update-server.dto.ts, filter-server.dto.ts
+│   │   │   ├── entities/
+│   │   │   │   └── server.entity.ts           # id, name, provider, region, cpu, ram, storage, ip, status, project
+│   │   │   ├── servers.controller.ts
+│   │   │   ├── servers.service.ts
+│   │   │   └── servers.module.ts
+│   │   ├── applications/
+│   │   │   ├── dto/                           # create-application.dto.ts, update-application.dto.ts
+│   │   │   ├── entities/
+│   │   │   │   └── application.entity.ts      # id, name, version, status, server, environment
+│   │   │   ├── applications.controller.ts
+│   │   │   ├── applications.service.ts
+│   │   │   └── applications.module.ts
+│   │   ├── monitoring/
+│   │   │   ├── dto/                           # query-metrics.dto.ts
+│   │   │   ├── entities/
+│   │   │   │   └── metric.entity.ts           # id, cpuUsage, ramUsage, isUp, timestamp, server
+│   │   │   ├── monitoring.scheduler.ts        # @Cron/@Interval simulator generating metrics every 15-30s
+│   │   │   ├── monitoring.controller.ts
+│   │   │   ├── monitoring.service.ts
+│   │   │   └── monitoring.module.ts
+│   │   ├── alerts/
+│   │   │   ├── dto/                           # create-alert-rule.dto.ts, update-alert-rule.dto.ts, filter-alert.dto.ts
+│   │   │   ├── entities/
+│   │   │   │   ├── alert-rule.entity.ts       # id, metricType, threshold, severity, server
+│   │   │   │   └── alert.entity.ts            # id, message, severity, status, createdAt, resolvedAt, alertRule, server
+│   │   │   ├── alerts.controller.ts
+│   │   │   ├── alerts.service.ts              # Includes evaluateMetrics() with active-alert deduplication
+│   │   │   └── alerts.module.ts
+│   │   └── dashboard/
+│   │       ├── dashboard.controller.ts
+│   │       ├── dashboard.service.ts           # Aggregates KPIs, active alert counts, fleet health
+│   │       └── dashboard.module.ts
+│   ├── app.module.ts                          # ConfigModule, TypeOrmModule, ScheduleModule, Feature Modules
+│   └── main.ts                                # Global ValidationPipe (whitelist: true), CORS, /api prefix
+├── Dockerfile
+├── .env.example
+└── package.json
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
 ```
 
-## Compile and run the project
+---
 
-```bash
-# development
-$ npm run start
+### 2. Core Entity Relations & MySQL Indexing Notes
 
-# watch mode
-$ npm run start:dev
+- **`User` ↔ `Team` (`@ManyToMany`):** Own the join table (`team_members`) on `Team` with `@JoinTable({ name: 'team_members' })`. Always strip `password` via `@Column({ select: false })`.
+- **`Server` ↔ `Environment` via `Application`:** `Server` has `@ManyToOne(() => Project)`, while `Application` has both `@ManyToOne(() => Server)` and `@ManyToOne(() => Environment)`. Validate in `ApplicationsService.create()` that `environment.projectId === server.projectId` so an application cannot link a server from Project A to an environment from Project B.
+- **`Metric` Time-Series Index:** Add a composite index `@Index(['server', 'timestamp'])` on `Metric` so dashboard and chart queries (`WHERE serverId = ? ORDER BY timestamp DESC LIMIT 50`) stay fast in MySQL, and prune metrics older than 7 days inside the scheduler job.
+- **`Alert` Deduplication Query:** Before inserting a new `Alert` for a triggered `AlertRule`, query `Alert` where `alertRuleId = rule.id` AND `status IN ('OPEN', 'ACKNOWLEDGED')`. If one exists, skip creating a duplicate row. `[Certain]`
 
-# production mode
-$ npm run start:prod
-```
+---
 
-## Run tests
+### 3. Complete REST API Endpoints (`/api/v1/...`)
 
-```bash
-# unit tests
-$ npm run test
+#### Authentication & Users (`/auth`, `/users`)
 
-# e2e tests
-$ npm run test:e2e
+| Method   | Endpoint          | Allowed Roles               | Purpose                                                          |
+| -------- | ----------------- | --------------------------- | ---------------------------------------------------------------- |
+| `POST`   | `/auth/register`  | Public                      | Register account (default `VIEWER`)                              |
+| `POST`   | `/auth/login`     | Public                      | Authenticate with email/password, return `{ accessToken, user }` |
+| `GET`    | `/auth/me`        | `ADMIN`, `DEVOPS`, `VIEWER` | Get authenticated user profile and assigned teams                |
+| `PATCH`  | `/auth/me`        | `ADMIN`, `DEVOPS`, `VIEWER` | Update own `fullName` or password                                |
+| `GET`    | `/users`          | `ADMIN`                     | List all users and their roles/teams                             |
+| `PATCH`  | `/users/:id/role` | `ADMIN`                     | Change a user's role (`ADMIN`, `DEVOPS`, `VIEWER`)               |
+| `DELETE` | `/users/:id`      | `ADMIN`                     | Remove a user (Soft-delete)                                      |
 
-# test coverage
-$ npm run test:cov
-```
+#### Teams, Projects & Environments (`/teams`, `/projects`)
 
-## Deployment
+| Method   | Endpoint                            | Allowed Roles               | Purpose                                               |
+| -------- | ----------------------------------- | --------------------------- | ----------------------------------------------------- |
+| `GET`    | `/teams`                            | `ADMIN`, `DEVOPS`, `VIEWER` | List all teams with member counts and projects        |
+| `POST`   | `/teams`                            | `ADMIN`                     | Create a new team                                     |
+| `PATCH`  | `/teams/:id`                        | `ADMIN`                     | Update team name                                      |
+| `POST`   | `/teams/:id/members`                | `ADMIN`                     | Assign/sync `userIds[]` to a team (many-to-many)      |
+| `DELETE` | `/teams/:id`                        | `ADMIN`                     | Delete a team (Soft-delete)                           |
+| `GET`    | `/projects`                         | `ADMIN`, `DEVOPS`, `VIEWER` | List projects (filterable by `?teamId=&search=`)      |
+| `GET`    | `/projects/:id`                     | `ADMIN`, `DEVOPS`, `VIEWER` | Get project details with environments and servers     |
+| `POST`   | `/projects`                         | `ADMIN`                     | Create project and assign to a `teamId`               |
+| `PATCH`  | `/projects/:id`                     | `ADMIN`                     | Update project name, description, or `teamId`         |
+| `DELETE` | `/projects/:id`                     | `ADMIN`                     | Delete project (Soft-delete)                          |
+| `POST`   | `/projects/:id/environments`        | `ADMIN`                     | Add environment (`DEV`, `STAGING`, `PROD`) to project |
+| `DELETE` | `/projects/:id/environments/:envId` | `ADMIN`                     | Remove environment from project                       |
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+#### Servers & Applications (`/servers`, `/applications`)
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Method   | Endpoint            | Allowed Roles               | Purpose                                                                                            |
+| -------- | ------------------- | --------------------------- | -------------------------------------------------------------------------------------------------- |
+| `GET`    | `/servers`          | `ADMIN`, `DEVOPS`, `VIEWER` | List servers (filterable by `?projectId=&status=&provider=&environmentId=`)                        |
+| `GET`    | `/servers/:id`      | `ADMIN`, `DEVOPS`, `VIEWER` | Get server specs, hosted apps, active alert rules, and latest metric                               |
+| `POST`   | `/servers`          | `ADMIN`, `DEVOPS`           | Register a new server (`provider`, `region`, `cpu`, `ram`, `storage`, `ip`, `status`, `projectId`) |
+| `PATCH`  | `/servers/:id`      | `ADMIN`, `DEVOPS`           | Update server specs or status (`ONLINE`, `OFFLINE`, `MAINTENANCE`)                                 |
+| `DELETE` | `/servers/:id`      | `ADMIN`, `DEVOPS`           | Delete server (Soft-delete)                                                                        |
+| `GET`    | `/applications`     | `ADMIN`, `DEVOPS`, `VIEWER` | List applications (filterable by `?serverId=&environmentId=&projectId=&status=`)                   |
+| `POST`   | `/applications`     | `ADMIN`, `DEVOPS`           | Deploy/declare an application on a `serverId` and `environmentId`                                  |
+| `PATCH`  | `/applications/:id` | `ADMIN`, `DEVOPS`           | Update application `version`, `environmentId`, or `status`                                         |
+| `DELETE` | `/applications/:id` | `ADMIN`, `DEVOPS`           | Remove application record (Soft-delete)                                                            |
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+#### Monitoring, Alerts & Dashboard (`/monitoring`, `/alerts`, `/dashboard`)
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Method   | Endpoint                          | Allowed Roles               | Purpose                                                                                                    |
+| -------- | --------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/monitoring/servers/:id/metrics` | `ADMIN`, `DEVOPS`, `VIEWER` | Fetch time-series CPU/RAM/uptime points (`?limit=30&from=&to=`)                                            |
+| `POST`   | `/monitoring/simulate`            | `ADMIN`, `DEVOPS`           | Manual trigger to force one immediate metric generation tick (useful for live demos)                       |
+| `GET`    | `/alert-rules`                    | `ADMIN`, `DEVOPS`, `VIEWER` | List configured alert rules (filterable by `?serverId=`)                                                   |
+| `POST`   | `/alert-rules`                    | `ADMIN`, `DEVOPS`           | Create per-server rule (`serverId`, `metricType`: `CPU`/`RAM`, `threshold`, `severity`)                    |
+| `PATCH`  | `/alert-rules/:id`                | `ADMIN`, `DEVOPS`           | Update rule threshold or severity                                                                          |
+| `DELETE` | `/alert-rules/:id`                | `ADMIN`, `DEVOPS`           | Delete alert rule (Soft-delete)                                                                            |
+| `GET`    | `/alerts`                         | `ADMIN`, `DEVOPS`, `VIEWER` | List alert history (filterable by `?status=&severity=&serverId=`)                                          |
+| `PATCH`  | `/alerts/:id/acknowledge`         | `ADMIN`, `DEVOPS`           | Transition `OPEN` alert to `ACKNOWLEDGED`                                                                  |
+| `PATCH`  | `/alerts/:id/resolve`             | `ADMIN`, `DEVOPS`           | Transition `OPEN` or `ACKNOWLEDGED` alert to `RESOLVED`                                                    |
+| `GET`    | `/dashboard/summary`              | `ADMIN`, `DEVOPS`, `VIEWER` | Aggregated counts (projects, servers up/down, apps, open/critical alerts) + recent alerts & fleet averages |
