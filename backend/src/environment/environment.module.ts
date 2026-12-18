@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { EnvironmentService } from './environment.service.js';
+import { EnvironmentController } from './environment.controller.js';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Environment } from './entities/environment.entity.js';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([Environment])],
+  controllers: [EnvironmentController],
+  providers: [EnvironmentService],
+})
+export class EnvironmentModule { }

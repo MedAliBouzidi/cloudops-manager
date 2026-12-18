@@ -11,5 +11,7 @@ export const getDatabaseConfig = (
     username: configService.get<string>('DATABASE_USER', 'root'),
     password: configService.get<string>('DATABASE_PASSWORD', 'password'),
     database: configService.get<string>('DATABASE_NAME', 'cloudops_db'),
+    autoLoadEntities: configService.get<boolean>('AUTO_LOAD_ENTITIES', false),
+    synchronize: configService.get<boolean>('SYNCHRONIZE', false),
   };
 };
