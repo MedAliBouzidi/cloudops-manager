@@ -10,6 +10,13 @@ services:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
       - cloudops-mysql:/var/lib/mysql
-
+  adminer:
+    image: adminer:latest
+    container_name: cloudops-adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
 volumes:
   cloudops-mysql:
