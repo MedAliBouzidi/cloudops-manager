@@ -1,0 +1,28 @@
+import { Environment } from "@/environment/entities/environment.entity.js";
+import { TimeStamp } from "@/generics/timestamp.js";
+import { Server } from "@/server/entities/server.entity.js";
+import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+
+@Entity('applications')
+export class Application extends TimeStamp {
+    @PrimaryGeneratedColumn()
+    id: number
+
+    @Column()
+    name: string
+
+    @Column()
+    version: string
+
+    @Column()
+    status: string
+
+    @ManyToOne(() => Server, (server) => server.id, { onDelete: 'CASCADE' })
+    server: Server;
+
+    @ManyToOne(() => Environment, (env) => env.id, {
+        nullable: true,
+        onDelete: 'SET NULL',
+    })
+    environment: Environment;
+}

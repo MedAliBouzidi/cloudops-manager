@@ -2,6 +2,15 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { getDatabaseConfig } from './config/database.config.js';
+import { TeamModule } from './team/team.module.js';
+import { UserModule } from './user/user.module.js';
+import { ProjectModule } from './project/project.module.js';
+import { EnvironmentModule } from './environment/environment.module.js';
+import { ServerModule } from './server/server.module.js';
+import { ApplicationModule } from './application/application.module.js';
+import { MetricModule } from './metric/metric.module.js';
+import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
+import { AlertModule } from './alert/alert.module.js';
 
 @Module({
   imports: [
@@ -14,6 +23,15 @@ import { getDatabaseConfig } from './config/database.config.js';
       useFactory: (configService: ConfigService) =>
         getDatabaseConfig(configService),
     }),
+    TeamModule,
+    UserModule,
+    ProjectModule,
+    EnvironmentModule,
+    ServerModule,
+    ApplicationModule,
+    MetricModule,
+    AlertRuleModule,
+    AlertModule,
   ],
   controllers: [],
   providers: [],

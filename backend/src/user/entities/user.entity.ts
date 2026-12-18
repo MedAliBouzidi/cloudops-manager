@@ -1,0 +1,30 @@
+import { Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Role } from "@/user/enums/role.enum.js";
+import { TimeStamp } from "@/generics/timestamp.js";
+import { Team } from "@/team/entities/team.entity.js";
+
+@Entity('users')
+export class User extends TimeStamp {
+    @PrimaryGeneratedColumn()
+    id: number
+
+    @Column({ unique: true, nullable: false })
+    email: string
+
+    @Column({ nullable: false })
+    password: string
+
+    @Column()
+    fullName: string
+
+    @Column({ type: "enum", enum: Role, default: Role.VIEWER })
+    role: Role
+
+    @ManyToMany(() => Team, (team) => team.users)
+    @JoinTable({
+        name: 'user_teams',
+        joinColumn: { name: 'user_id' },
+        inverseJoinColumn: { name: 'team_id' },
+    })
+    teams: Team[]
+}
