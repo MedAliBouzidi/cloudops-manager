@@ -5,7 +5,7 @@ import { UpdateEnvironmentDto } from './dto/update-environment.dto.js';
 
 @Controller('environment')
 export class EnvironmentController {
-  constructor(private readonly environmentService: EnvironmentService) {}
+  constructor(private readonly environmentService: EnvironmentService) { }
 
   @Post()
   create(@Body() createEnvironmentDto: CreateEnvironmentDto) {

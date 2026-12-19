@@ -5,7 +5,7 @@ import { UpdateTeamDto } from './dto/update-team.dto.js';
 
 @Controller('team')
 export class TeamController {
-  constructor(private readonly teamService: TeamService) {}
+  constructor(private readonly teamService: TeamService) { }
 
   @Post()
   create(@Body() createTeamDto: CreateTeamDto) {

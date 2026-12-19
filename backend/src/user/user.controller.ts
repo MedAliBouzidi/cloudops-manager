@@ -1,14 +1,12 @@
-import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, ForbiddenException } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
-import { JwtAuthGuard } from '@/guards/jwt-auth.guard.js';
 import { Roles } from '@/decorators/roles.decorator.js';
 import { Role } from './enums/role.enum.js';
 import { CurrentUser } from '@/decorators/current-user.decorator.js';
 import { User } from './entities/user.entity.js';
 
 @Controller('user')
-@UseGuards(JwtAuthGuard)
 export class UserController {
   constructor(private readonly userService: UserService) { }
 
