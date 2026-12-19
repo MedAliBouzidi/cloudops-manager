@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { getDatabaseConfig } from './config/database.config.js';
@@ -11,6 +11,8 @@ import { ApplicationModule } from './application/application.module.js';
 import { MetricModule } from './metric/metric.module.js';
 import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
 import { AlertModule } from './alert/alert.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { TokenMiddleware } from './middlewares/token.middleware.js';
 
 @Module({
   imports: [
@@ -32,8 +34,16 @@ import { AlertModule } from './alert/alert.module.js';
     MetricModule,
     AlertRuleModule,
     AlertModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],
 })
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(TokenMiddleware)
+      .exclude('auth/(.*)')
+      .forRoutes('*');
+  }
+}

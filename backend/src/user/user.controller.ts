@@ -1,34 +1,55 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, UseGuards, ForbiddenException } from '@nestjs/common';
 import { UserService } from './user.service.js';
-import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
+import { JwtAuthGuard } from '@/guards/jwt-auth.guard.js';
+import { Roles } from '@/decorators/roles.decorator.js';
+import { Role } from './enums/role.enum.js';
+import { CurrentUser } from '@/decorators/current-user.decorator.js';
+import { User } from './entities/user.entity.js';
 
 @Controller('user')
+@UseGuards(JwtAuthGuard)
 export class UserController {
-  constructor(private readonly userService: UserService) {}
-
-  @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.userService.create(createUserDto);
-  }
+  constructor(private readonly userService: UserService) { }
 
   @Get()
+  @Roles([Role.ADMIN])
   findAll() {
     return this.userService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userService.findOne(+id);
+  @Get('profile')
+  getProfile(@CurrentUser() user: User) {
+    return this.userService.getProfile(user.id);
+  }
+
+  @Get(':email')
+  @Roles([Role.ADMIN])
+  findOneByEmail(@Param('email') email: string) {
+    return this.userService.findOneByEmail(email);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(+id, updateUserDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateUserDto: UpdateUserDto,
+    @CurrentUser() currentUser: User
+  ) {
+    this.assertAdminOrSelf(currentUser, id);
+    return this.userService.update(id, updateUserDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() currentUser: User) {
+    this.assertAdminOrSelf(currentUser, id);
+    return this.userService.remove(id);
+  }
+
+  private assertAdminOrSelf(user: User, targetId: number) {
+    const isAdmin = user.role === Role.ADMIN;
+    const isSelf = user.id === targetId;
+    if (!isAdmin && !isSelf) {
+      throw new ForbiddenException('You are not allowed to perform this action on requested user.');
+    }
   }
 }
