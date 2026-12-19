@@ -8,20 +8,18 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
 
-  // Global prefix
   app.setGlobalPrefix('api/v1');
 
-  // Global validation pipe
+  app.enableCors({ origin: '*' });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  );
+    })
+  )
+
 
   const port = configService.get<number>('PORT', 4000);
   await app.listen(port, '0.0.0.0');
