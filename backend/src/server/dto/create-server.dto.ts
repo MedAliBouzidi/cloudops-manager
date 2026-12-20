@@ -1,1 +1,36 @@
-export class CreateServerDto {}
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+
+export class CreateServerDto {
+    @IsNotEmpty()
+    @IsString()
+    name: string
+
+    @IsNotEmpty()
+    @IsString()
+    provider: string
+
+    @IsString()
+    @IsNotEmpty()
+    region: string
+
+    @IsNumber()
+    cpu: number
+
+    @IsNumber()
+    ram: number
+
+    @IsNumber()
+    storage: number
+
+    @IsNotEmpty()
+    @IsString()
+    ip: string
+
+    @IsNotEmpty()
+    @IsString()
+    status: string
+
+    @IsNumber()
+    @IsOptional()
+    projectId: number
+}
