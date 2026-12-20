@@ -1,26 +1,57 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateEnvironmentDto } from './dto/create-environment.dto.js';
 import { UpdateEnvironmentDto } from './dto/update-environment.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Environment } from './entities/environment.entity.js';
+import { Repository } from 'typeorm';
+import { ProjectService } from '@/project/project.service.js';
 
 @Injectable()
 export class EnvironmentService {
-  create(createEnvironmentDto: CreateEnvironmentDto) {
-    return 'This action adds a new environment';
+  @InjectRepository(Environment) private environmentRepo: Repository<Environment>
+  constructor(private readonly projectService: ProjectService) { }
+
+  async create(createEnvironmentDto: CreateEnvironmentDto) {
+    const project = await this.projectService.findOne(createEnvironmentDto.projectId)
+
+    return this.environmentRepo.save({
+      name: createEnvironmentDto.name,
+      type: createEnvironmentDto.type,
+      project: project
+    })
   }
 
-  findAll() {
-    return `This action returns all environment`;
+  async findAll() {
+    return await this.environmentRepo.find()
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} environment`;
+  async findOne(id: number) {
+    const environment = await this.environmentRepo.findOne({
+      where: { id },
+      relations: { project: true }
+    })
+    if (!environment) throw new NotFoundException('Environment not found')
+    return environment
   }
 
-  update(id: number, updateEnvironmentDto: UpdateEnvironmentDto) {
-    return `This action updates a #${id} environment`;
+  async update(id: number, updateEnvironmentDto: UpdateEnvironmentDto) {
+    const environment = await this.environmentRepo.preload({
+      id,
+      name: updateEnvironmentDto.name,
+      type: updateEnvironmentDto.type,
+    })
+    if (!environment) throw new NotFoundException('Environment not found')
+
+    if (updateEnvironmentDto.projectId) {
+      const project = await this.projectService.findOne(updateEnvironmentDto.projectId)
+      environment.project = project
+    }
+
+    return await this.environmentRepo.save(environment)
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} environment`;
+  async remove(id: number) {
+    const environment = await this.findOne(id)
+    return await this.environmentRepo.softRemove(environment)
   }
 }

@@ -1,38 +1,69 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
+import { TeamService } from '@/team/team.service.js';
 
 @Injectable()
 export class UserService {
-  @InjectRepository(User) userRepo: Repository<User>
+  @InjectRepository(User) private userRepo: Repository<User>
+  constructor(private teamService: TeamService) { }
 
-  create(createUserDto: CreateUserDto) {
-    return this.userRepo.save(createUserDto);
+  async create(createUserDto: CreateUserDto) {
+    return await this.userRepo.save(createUserDto);
   }
 
-  findAll() {
-    return this.userRepo.find();
+  async findAll() {
+    return await this.userRepo.find();
   }
 
-  findOneByEmail(email: string) {
-    return this.userRepo.findOneBy({ email });
+
+  async findOne(id: number) {
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: { teams: true }
+    })
+    if (!user) throw new NotFoundException("User not found");
+    return user;
   }
 
   async getProfile(id: number) {
-    const profile = await this.userRepo.findOneBy({ id });
-    if (!profile) throw new NotFoundException("User not found")
+    const profile = await this.findOne(id);
     const { password, ...safeUser } = profile;
     return safeUser;
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  async assignUserToTeam(userId: number, teamId: number) {
+    const user = await this.findOne(userId);
+    const team = await this.teamService.findOne(teamId);
+
+    const alreadyAssigned = user.teams.some((t) => t.id === team.id);
+    if (alreadyAssigned) throw new ConflictException('User is already in this team');
+
+    user.teams.push(team)
+    return this.userRepo.save(user);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  async update(id: number, updateUserDto: UpdateUserDto) {
+    let user = await this.userRepo.preload({
+      id: id,
+      email: updateUserDto.email,
+      fullName: updateUserDto.fullName,
+    })
+    if (!user) throw new NotFoundException("User not found")
+    if (updateUserDto.password
+      && updateUserDto.newPassword
+      && updateUserDto.password === updateUserDto.newPassword)
+      user.password = await bcrypt.hash(updateUserDto.password, 12);
+    return this.userRepo.save(user);
+  }
+
+  async remove(id: number) {
+    const user = await this.findOne(id);
+    if (!user) throw new NotFoundException("User not found")
+    return this.userRepo.softRemove(user);
   }
 }

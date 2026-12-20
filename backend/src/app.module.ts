@@ -12,7 +12,7 @@ import { MetricModule } from './metric/metric.module.js';
 import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
 import { AlertModule } from './alert/alert.module.js';
 import { AuthModule } from './auth/auth.module.js';
-import { TokenMiddleware } from './middlewares/token.middleware.js';
+import { TokenMiddleware } from './common/middlewares/token.middleware.js';
 
 @Module({
   imports: [
@@ -43,7 +43,7 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(TokenMiddleware)
-      .exclude('auth/(.*)')
-      .forRoutes('*');
+      .exclude('auth/{*path}')
+      .forRoutes('{*path}');
   }
 }

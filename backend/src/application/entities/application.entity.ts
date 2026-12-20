@@ -1,5 +1,5 @@
 import { Environment } from "@/environment/entities/environment.entity.js";
-import { TimeStamp } from "@/generics/timestamp.js";
+import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Server } from "@/server/entities/server.entity.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 

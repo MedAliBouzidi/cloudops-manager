@@ -1,14 +1,15 @@
-import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, ForbiddenException, UseGuards, Post } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
-import { JwtAuthGuard } from '@/guards/jwt-auth.guard.js';
-import { Roles } from '@/decorators/roles.decorator.js';
+import { Roles } from '@/common/decorators/roles.decorator.js';
 import { Role } from './enums/role.enum.js';
-import { CurrentUser } from '@/decorators/current-user.decorator.js';
+import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { User } from './entities/user.entity.js';
+import { RolesGuard } from '@/common/guards/roles.guard.js';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 
 @Controller('user')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class UserController {
   constructor(private readonly userService: UserService) { }
 
@@ -23,10 +24,19 @@ export class UserController {
     return this.userService.getProfile(user.id);
   }
 
-  @Get(':email')
+  @Get(':id')
   @Roles([Role.ADMIN])
-  findOneByEmail(@Param('email') email: string) {
-    return this.userService.findOneByEmail(email);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.findOne(id);
+  }
+
+  @Post(':id/team/:teamId')
+  @Roles([Role.ADMIN])
+  assignUserToTeam(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('teamId', ParseIntPipe) teamId: number
+  ) {
+    return this.userService.assignUserToTeam(id, teamId);
   }
 
   @Patch(':id')
