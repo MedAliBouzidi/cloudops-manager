@@ -1,4 +1,4 @@
-import { TimeStamp } from "@/generics/timestamp.js";
+import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Project } from "@/project/entities/project.entity.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 

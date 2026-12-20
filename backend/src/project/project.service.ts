@@ -1,26 +1,57 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Project } from './entities/project.entity.js';
+import { Repository } from 'typeorm';
+import { TeamService } from '@/team/team.service.js';
 
 @Injectable()
 export class ProjectService {
-  create(createProjectDto: CreateProjectDto) {
-    return 'This action adds a new project';
+  @InjectRepository(Project) private projectRepo: Repository<Project>
+  constructor(private readonly teamService: TeamService) { }
+
+  async create(createProjectDto: CreateProjectDto) {
+    const team = await this.teamService.findOne(createProjectDto.teamId)
+
+    return await this.projectRepo.save({
+      name: createProjectDto.name,
+      description: createProjectDto.description,
+      team: team
+    })
   }
 
-  findAll() {
-    return `This action returns all project`;
+  async findAll() {
+    return await this.projectRepo.find()
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} project`;
+  async findOne(id: number) {
+    const project = await this.projectRepo.findOne({
+      where: { id },
+      relations: { team: true }
+    })
+    if (!project) throw new NotFoundException('Project not found')
+    return project
   }
 
-  update(id: number, updateProjectDto: UpdateProjectDto) {
-    return `This action updates a #${id} project`;
+  async update(id: number, updateProjectDto: UpdateProjectDto) {
+    const project = await this.projectRepo.preload({
+      id,
+      name: updateProjectDto.name,
+      description: updateProjectDto.description,
+    })
+    if (!project) throw new NotFoundException('Project not found')
+
+    if (updateProjectDto.teamId) {
+      const team = await this.teamService.findOne(updateProjectDto.teamId)
+      project.team = team
+    }
+
+    return await this.projectRepo.save(project)
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} project`;
+  async remove(id: number) {
+    const project = await this.findOne(id)
+    return await this.projectRepo.softRemove(project)
   }
 }

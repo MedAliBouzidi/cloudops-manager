@@ -1,6 +1,6 @@
 import { Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Role } from "@/user/enums/role.enum.js";
-import { TimeStamp } from "@/generics/timestamp.js";
+import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Team } from "@/team/entities/team.entity.js";
 
 @Entity('users')
@@ -11,7 +11,7 @@ export class User extends TimeStamp {
     @Column({ unique: true, nullable: false })
     email: string
 
-    @Column({ nullable: false })
+    @Column({ nullable: false, select: false })
     password: string
 
     @Column()

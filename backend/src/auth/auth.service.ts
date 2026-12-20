@@ -1,6 +1,6 @@
 import { CreateUserDto } from '@/user/dto/create-user.dto.js';
 import { UserService } from '@/user/user.service.js';
-import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -30,20 +30,20 @@ export class AuthService {
 
         newUser.password = await bcrypt.hash(createUserDto.password, 12);
 
-        try {
-            return await this.usersService.create(newUser);
-        } catch (error: any) {
-            if (error['code'] === 'ER_DUP_ENTRY')
-                throw new ConflictException('A user already exists with this email address.');
-
-            console.error(error);
-            throw new InternalServerErrorException("An error occurred during registration.");
-        }
+        return await this.usersService.create(newUser);
     }
 
     async login(loginDto: LoginDto) {
         let { email, password } = loginDto;
-        let user = await this.usersService.findOneByEmail(email);
+        let user = await this.userRep.findOne({
+            where: { email },
+            select: {
+                id: true,
+                role: true,
+                email: true,
+                password: true
+            }
+        });
 
         if (!user) throw new NotFoundException('Email not found');
 

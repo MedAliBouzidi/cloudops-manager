@@ -1,5 +1,5 @@
 import { AlertRule } from "@/alert-rule/entities/alert-rule.entity.js";
-import { TimeStamp } from "@/generics/timestamp.js";
+import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity('alerts')

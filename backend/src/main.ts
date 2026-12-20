@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
 import { Logger, ValidationPipe } from '@nestjs/common';
+import { TypeOrmExceptionFilter } from './common/filters/typeorm-execption.filter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -9,7 +10,7 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
 
   app.setGlobalPrefix('api/v1');
-
+  app.useGlobalFilters(new TypeOrmExceptionFilter());
   app.enableCors({ origin: '*' });
 
   app.useGlobalPipes(

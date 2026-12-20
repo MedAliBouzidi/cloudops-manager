@@ -8,5 +8,6 @@ import { Team } from './entities/team.entity.js';
   imports: [TypeOrmModule.forFeature([Team])],
   controllers: [TeamController],
   providers: [TeamService],
+  exports: [TeamService]
 })
 export class TeamModule { }
