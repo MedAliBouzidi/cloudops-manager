@@ -1,26 +1,55 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateServerDto } from './dto/create-server.dto.js';
 import { UpdateServerDto } from './dto/update-server.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Server } from './entities/server.entity.js';
+import { Repository } from 'typeorm';
+import { ProjectService } from '@/project/project.service.js';
 
 @Injectable()
 export class ServerService {
-  create(createServerDto: CreateServerDto) {
-    return 'This action adds a new server';
+  @InjectRepository(Server) private serverRepo: Repository<Server>;
+  constructor(private readonly projectService: ProjectService) { }
+
+  async create(createServerDto: CreateServerDto) {
+    const project = await this.projectService.findOne(createServerDto.projectId);
+    return await this.serverRepo.save({ ...createServerDto, project });
   }
 
-  findAll() {
-    return `This action returns all server`;
+  async findAll() {
+    return await this.serverRepo.find({ relations: { project: true } });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} server`;
+  async findOne(id: number) {
+    const server = await this.serverRepo.findOne({ where: { id }, relations: { project: true } });
+    if (!server) throw new NotFoundException(`Server not found`);
+    return server;
   }
 
-  update(id: number, updateServerDto: UpdateServerDto) {
-    return `This action updates a #${id} server`;
+  async update(id: number, updateServerDto: UpdateServerDto) {
+    const server = await this.serverRepo.preload({
+      id,
+      name: updateServerDto.name,
+      provider: updateServerDto.provider,
+      region: updateServerDto.region,
+      cpu: updateServerDto.cpu,
+      ram: updateServerDto.ram,
+      storage: updateServerDto.storage,
+      ip: updateServerDto.ip,
+      status: updateServerDto.status,
+    })
+    if (!server) throw new NotFoundException(`Server not found`);
+
+    if (updateServerDto.projectId) {
+      const project = await this.projectService.findOne(updateServerDto.projectId);
+      server.project = project;
+    }
+
+    return await this.serverRepo.save(server);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} server`;
+  async remove(id: number) {
+    const server = await this.findOne(id);
+    return await this.serverRepo.softRemove(server);
   }
 }

@@ -1,11 +1,17 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { ServerService } from './server.service.js';
 import { CreateServerDto } from './dto/create-server.dto.js';
 import { UpdateServerDto } from './dto/update-server.dto.js';
+import { Roles } from '@/common/decorators/roles.decorator.js';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '@/common/guards/roles.guard.js';
+import { Role } from '@/user/enums/role.enum.js';
 
 @Controller('server')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles([Role.ADMIN, Role.DEVOPS])
 export class ServerController {
-  constructor(private readonly serverService: ServerService) {}
+  constructor(private readonly serverService: ServerService) { }
 
   @Post()
   create(@Body() createServerDto: CreateServerDto) {
@@ -18,17 +24,17 @@ export class ServerController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.serverService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.serverService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateServerDto: UpdateServerDto) {
-    return this.serverService.update(+id, updateServerDto);
+  update(@Param('id', ParseIntPipe) id: number, @Body() updateServerDto: UpdateServerDto) {
+    return this.serverService.update(id, updateServerDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.serverService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.serverService.remove(id);
   }
 }
