@@ -9,11 +9,11 @@ import { Role } from '@/user/enums/role.enum.js';
 
 @Controller('server')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles([Role.ADMIN, Role.DEVOPS])
 export class ServerController {
   constructor(private readonly serverService: ServerService) { }
 
   @Post()
+  @Roles([Role.ADMIN, Role.DEVOPS])
   create(@Body() createServerDto: CreateServerDto) {
     return this.serverService.create(createServerDto);
   }
@@ -29,11 +29,13 @@ export class ServerController {
   }
 
   @Patch(':id')
+  @Roles([Role.ADMIN, Role.DEVOPS])
   update(@Param('id', ParseIntPipe) id: number, @Body() updateServerDto: UpdateServerDto) {
     return this.serverService.update(id, updateServerDto);
   }
 
   @Delete(':id')
+  @Roles([Role.ADMIN, Role.DEVOPS])
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.serverService.remove(id);
   }

@@ -9,11 +9,11 @@ import { RolesGuard } from '@/common/guards/roles.guard.js';
 
 @Controller('project')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles([Role.ADMIN])
 export class ProjectController {
   constructor(private readonly projectService: ProjectService) { }
 
   @Post()
+  @Roles([Role.ADMIN])
   create(@Body() createProjectDto: CreateProjectDto) {
     return this.projectService.create(createProjectDto);
   }
@@ -29,6 +29,7 @@ export class ProjectController {
   }
 
   @Patch(':id')
+  @Roles([Role.ADMIN])
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProjectDto: UpdateProjectDto
@@ -37,6 +38,7 @@ export class ProjectController {
   }
 
   @Delete(':id')
+  @Roles([Role.ADMIN])
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.projectService.remove(id);
   }

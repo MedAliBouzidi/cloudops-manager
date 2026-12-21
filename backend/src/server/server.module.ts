@@ -9,5 +9,6 @@ import { ProjectModule } from '@/project/project.module.js';
   imports: [TypeOrmModule.forFeature([Server]), ProjectModule],
   controllers: [ServerController],
   providers: [ServerService],
+  exports: [ServerService]
 })
 export class ServerModule { }
