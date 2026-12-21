@@ -1,13 +1,19 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { ApplicationService } from './application.service.js';
 import { CreateApplicationDto } from './dto/create-application.dto.js';
 import { UpdateApplicationDto } from './dto/update-application.dto.js';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '@/common/guards/roles.guard.js';
+import { Roles } from '@/common/decorators/roles.decorator.js';
+import { Role } from '@/user/enums/role.enum.js';
 
 @Controller('application')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class ApplicationController {
-  constructor(private readonly applicationService: ApplicationService) {}
+  constructor(private readonly applicationService: ApplicationService) { }
 
   @Post()
+  @Roles([Role.ADMIN, Role.DEVOPS])
   create(@Body() createApplicationDto: CreateApplicationDto) {
     return this.applicationService.create(createApplicationDto);
   }
@@ -18,17 +24,19 @@ export class ApplicationController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.applicationService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.applicationService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateApplicationDto: UpdateApplicationDto) {
-    return this.applicationService.update(+id, updateApplicationDto);
+  @Roles([Role.ADMIN, Role.DEVOPS])
+  update(@Param('id', ParseIntPipe) id: number, @Body() updateApplicationDto: UpdateApplicationDto) {
+    return this.applicationService.update(id, updateApplicationDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.applicationService.remove(+id);
+  @Roles([Role.ADMIN, Role.DEVOPS])
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.applicationService.remove(id);
   }
 }

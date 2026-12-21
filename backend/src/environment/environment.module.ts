@@ -9,5 +9,6 @@ import { ProjectModule } from '@/project/project.module.js';
   imports: [TypeOrmModule.forFeature([Environment]), ProjectModule],
   controllers: [EnvironmentController],
   providers: [EnvironmentService],
+  exports: [EnvironmentService]
 })
 export class EnvironmentModule { }
