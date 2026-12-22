@@ -10,6 +10,5 @@ export class CreateProjectDto {
     description: string
 
     @IsNumber()
-    @IsNotEmpty()
     teamId: number
 }

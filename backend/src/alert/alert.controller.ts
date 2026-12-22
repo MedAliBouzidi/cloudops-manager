@@ -1,16 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { AlertService } from './alert.service.js';
-import { CreateAlertDto } from './dto/create-alert.dto.js';
 import { UpdateAlertDto } from './dto/update-alert.dto.js';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '@/common/guards/roles.guard.js';
+import { Roles } from '@/common/decorators/roles.decorator.js';
+import { Role } from '@/user/enums/role.enum.js';
+import { UpdateAlertStatusDto } from './dto/update-alert-status.dto.js';
 
 @Controller('alert')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class AlertController {
-  constructor(private readonly alertService: AlertService) {}
-
-  @Post()
-  create(@Body() createAlertDto: CreateAlertDto) {
-    return this.alertService.create(createAlertDto);
-  }
+  constructor(private readonly alertService: AlertService) { }
 
   @Get()
   findAll() {
@@ -18,17 +18,25 @@ export class AlertController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.alertService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.alertService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAlertDto: UpdateAlertDto) {
-    return this.alertService.update(+id, updateAlertDto);
+  @Roles([Role.ADMIN])
+  update(@Param('id', ParseIntPipe) id: number, @Body() updateAlertDto: UpdateAlertDto) {
+    return this.alertService.update(id, updateAlertDto);
+  }
+
+  @Patch(':id/status')
+  @Roles([Role.ADMIN, Role.DEVOPS])
+  updateStatus(@Param('id', ParseIntPipe) id: number, @Body() updateAlertDto: UpdateAlertStatusDto) {
+    return this.alertService.updateStatus(id, updateAlertDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.alertService.remove(+id);
+  @Roles([Role.ADMIN])
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.alertService.remove(id);
   }
 }

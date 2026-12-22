@@ -1,26 +1,24 @@
-import { Injectable } from '@nestjs/common';
-import { CreateMetricDto } from './dto/create-metric.dto.js';
-import { UpdateMetricDto } from './dto/update-metric.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Metric } from './entities/metric.entity.js';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class MetricService {
-  create(createMetricDto: CreateMetricDto) {
-    return 'This action adds a new metric';
+  @InjectRepository(Metric) private metricRepo: Repository<Metric>
+
+  async findAll() {
+    return await this.metricRepo.find({ relations: { server: true } })
   }
 
-  findAll() {
-    return `This action returns all metric`;
+  async findOne(id: number) {
+    const metric = await this.metricRepo.findOne({ where: { id }, relations: { server: true } })
+    if (!metric) throw new NotFoundException(`Metric not found`)
+    return metric
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} metric`;
-  }
-
-  update(id: number, updateMetricDto: UpdateMetricDto) {
-    return `This action updates a #${id} metric`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} metric`;
+  async remove(id: number) {
+    const metric = await this.findOne(id)
+    return await this.metricRepo.remove(metric)
   }
 }

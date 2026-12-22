@@ -11,6 +11,5 @@ export class CreateEnvironmentDto {
     type: EnvironmentType
 
     @IsNumber()
-    @IsNotEmpty()
     projectId: number
 }
