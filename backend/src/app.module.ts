@@ -13,6 +13,7 @@ import { AlertRuleModule } from './alert-rule/alert-rule.module.js';
 import { AlertModule } from './alert/alert.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { TokenMiddleware } from './common/middlewares/token.middleware.js';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { TokenMiddleware } from './common/middlewares/token.middleware.js';
       useFactory: (configService: ConfigService) =>
         getDatabaseConfig(configService),
     }),
+    ScheduleModule.forRoot(),
     TeamModule,
     UserModule,
     ProjectModule,

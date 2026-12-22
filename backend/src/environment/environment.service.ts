@@ -52,6 +52,6 @@ export class EnvironmentService {
 
   async remove(id: number) {
     const environment = await this.findOne(id)
-    return await this.environmentRepo.softRemove(environment)
+    return await this.environmentRepo.remove(environment)
   }
 }

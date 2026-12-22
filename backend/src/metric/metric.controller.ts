@@ -1,16 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { MetricService } from './metric.service.js';
-import { CreateMetricDto } from './dto/create-metric.dto.js';
-import { UpdateMetricDto } from './dto/update-metric.dto.js';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '@/common/guards/roles.guard.js';
+import { Roles } from '@/common/decorators/roles.decorator.js';
+import { Role } from '@/user/enums/role.enum.js';
 
 @Controller('metric')
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class MetricController {
-  constructor(private readonly metricService: MetricService) {}
-
-  @Post()
-  create(@Body() createMetricDto: CreateMetricDto) {
-    return this.metricService.create(createMetricDto);
-  }
+  constructor(private readonly metricService: MetricService) { }
 
   @Get()
   findAll() {
@@ -18,17 +16,13 @@ export class MetricController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.metricService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateMetricDto: UpdateMetricDto) {
-    return this.metricService.update(+id, updateMetricDto);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.metricService.findOne(id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.metricService.remove(+id);
+  @Roles([Role.ADMIN])
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.metricService.remove(id);
   }
 }

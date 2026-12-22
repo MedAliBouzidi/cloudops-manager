@@ -1,5 +1,5 @@
 import { Server } from "@/server/entities/server.entity.js";
-import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 
 @Index(['serverId', 'timestamp'])
 @Entity('metrics')
@@ -20,7 +20,6 @@ export class Metric {
     timestamp: Date
 
     @ManyToOne(() => Server, (server) => server.id, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'server_id' })
     server: Server
 
     @Column()

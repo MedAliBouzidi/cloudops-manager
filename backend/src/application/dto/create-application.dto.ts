@@ -14,7 +14,6 @@ export class CreateApplicationDto {
     status: string
 
     @IsNumber()
-    @IsNotEmpty()
     serverId: number;
 
     @IsNumber()

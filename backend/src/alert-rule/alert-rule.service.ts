@@ -1,26 +1,54 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateAlertRuleDto } from './dto/create-alert-rule.dto.js';
 import { UpdateAlertRuleDto } from './dto/update-alert-rule.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { AlertRule } from './entities/alert-rule.entity.js';
+import { Repository } from 'typeorm';
+import { ServerService } from '@/server/server.service.js';
 
 @Injectable()
 export class AlertRuleService {
-  create(createAlertRuleDto: CreateAlertRuleDto) {
-    return 'This action adds a new alertRule';
+  @InjectRepository(AlertRule) private alertRuleRepo: Repository<AlertRule>
+  constructor(private readonly serverService: ServerService) { }
+
+  async create(createAlertRuleDto: CreateAlertRuleDto) {
+    const server = await this.serverService.findOne(createAlertRuleDto.serverId)
+
+    const alertRule = this.alertRuleRepo.create({
+      ...createAlertRuleDto,
+      server
+    })
+
+    return await this.alertRuleRepo.save(alertRule)
   }
 
-  findAll() {
-    return `This action returns all alertRule`;
+  async findAll() {
+    return await this.alertRuleRepo.find({ relations: { server: true } })
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} alertRule`;
+  async findOne(id: number) {
+    const alertRule = await this.alertRuleRepo.findOne({ where: { id }, relations: { server: true } })
+    if (!alertRule) throw new NotFoundException(`Alert rule not found`)
+    return alertRule
   }
 
-  update(id: number, updateAlertRuleDto: UpdateAlertRuleDto) {
-    return `This action updates a #${id} alertRule`;
+  async update(id: number, updateAlertRuleDto: UpdateAlertRuleDto) {
+    const alertRule = await this.alertRuleRepo.preload({
+      id,
+      metricType: updateAlertRuleDto.metricType,
+      threshold: updateAlertRuleDto.threshold,
+      severity: updateAlertRuleDto.severity,
+    })
+    if (!alertRule) throw new NotFoundException(`Alert rule not found`)
+
+    if (updateAlertRuleDto.serverId)
+      alertRule.server = await this.serverService.findOne(updateAlertRuleDto.serverId)
+
+    return await this.alertRuleRepo.save(alertRule);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} alertRule`;
+  async remove(id: number) {
+    const alertRule = await this.findOne(id)
+    return await this.alertRuleRepo.softRemove(alertRule)
   }
 }

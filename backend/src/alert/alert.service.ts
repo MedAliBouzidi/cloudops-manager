@@ -1,26 +1,52 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateAlertDto } from './dto/create-alert.dto.js';
 import { UpdateAlertDto } from './dto/update-alert.dto.js';
+import { UpdateAlertStatusDto } from './dto/update-alert-status.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Alert } from './entities/alert.entity.js';
+import { Repository } from 'typeorm';
+import { AlertRuleService } from '@/alert-rule/alert-rule.service.js';
 
 @Injectable()
 export class AlertService {
-  create(createAlertDto: CreateAlertDto) {
-    return 'This action adds a new alert';
+  @InjectRepository(Alert) private alertRepo: Repository<Alert>
+  constructor(private readonly alertsRuleService: AlertRuleService) { }
+
+  // used only by scheduled tasks
+  async create(createAlertDto: CreateAlertDto) {
+    const alertRule = await this.alertsRuleService.findOne(createAlertDto.alertRuleId);
+    return await this.alertRepo.save({ ...createAlertDto, alertRule });
   }
 
-  findAll() {
-    return `This action returns all alert`;
+  async findAll() {
+    return await this.alertRepo.find({ relations: { alertRule: true } });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} alert`;
+  async findOne(id: number) {
+    const alert = await this.alertRepo.findOne({ where: { id }, relations: { alertRule: true } });
+    if (!alert) throw new NotFoundException(`Alert not found`);
+    return alert;
   }
 
-  update(id: number, updateAlertDto: UpdateAlertDto) {
-    return `This action updates a #${id} alert`;
+  async update(id: number, updateAlertDto: UpdateAlertDto) {
+    const alert = await this.alertRepo.preload({ id, ...updateAlertDto });
+    if (!alert) throw new NotFoundException(`Alert not found`);
+
+    if (updateAlertDto.alertRuleId) {
+      alert.alertRule = await this.alertsRuleService.findOne(updateAlertDto.alertRuleId);
+    }
+
+    return await this.alertRepo.save(alert);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} alert`;
+  async updateStatus(id: number, updateAlertStatusDto: UpdateAlertStatusDto) {
+    const alert = await this.alertRepo.preload({ id, ...updateAlertStatusDto })
+    if (!alert) throw new NotFoundException(`Alert not found`)
+    return await this.alertRepo.save(alert)
+  }
+
+  async remove(id: number) {
+    const alert = await this.findOne(id)
+    return await this.alertRepo.softRemove(alert)
   }
 }

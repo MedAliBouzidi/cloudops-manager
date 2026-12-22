@@ -1,34 +1,43 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
 import { AlertRuleService } from './alert-rule.service.js';
 import { CreateAlertRuleDto } from './dto/create-alert-rule.dto.js';
 import { UpdateAlertRuleDto } from './dto/update-alert-rule.dto.js';
+import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '@/common/guards/roles.guard.js';
+import { Roles } from '@/common/decorators/roles.decorator.js';
+import { Role } from '@/user/enums/role.enum.js';
 
 @Controller('alert-rule')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles([Role.ADMIN, Role.DEVOPS])
 export class AlertRuleController {
-  constructor(private readonly alertRuleService: AlertRuleService) {}
+  constructor(private readonly alertRuleService: AlertRuleService) { }
 
   @Post()
   create(@Body() createAlertRuleDto: CreateAlertRuleDto) {
-    return this.alertRuleService.create(createAlertRuleDto);
+    return this.alertRuleService.create(createAlertRuleDto)
   }
 
   @Get()
   findAll() {
-    return this.alertRuleService.findAll();
+    return this.alertRuleService.findAll()
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.alertRuleService.findOne(+id);
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.alertRuleService.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAlertRuleDto: UpdateAlertRuleDto) {
-    return this.alertRuleService.update(+id, updateAlertRuleDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateAlertRuleDto: UpdateAlertRuleDto
+  ) {
+    return this.alertRuleService.update(id, updateAlertRuleDto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.alertRuleService.remove(+id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.alertRuleService.remove(id);
   }
 }
