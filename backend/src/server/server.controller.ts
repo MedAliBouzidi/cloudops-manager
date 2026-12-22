@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Query } from '@nestjs/common';
 import { ServerService } from './server.service.js';
 import { CreateServerDto } from './dto/create-server.dto.js';
 import { UpdateServerDto } from './dto/update-server.dto.js';
@@ -6,6 +6,7 @@ import { Roles } from '@/common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Role } from '@/user/enums/role.enum.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
 @Controller('server')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -19,8 +20,8 @@ export class ServerController {
   }
 
   @Get()
-  findAll() {
-    return this.serverService.findAll();
+  findAll(@Query() query: PaginationDto) {
+    return this.serverService.findAll(query);
   }
 
   @Get(':id')

@@ -1,4 +1,4 @@
-import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, ForbiddenException, UseGuards, Post } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, ForbiddenException, UseGuards, Post, Query } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
@@ -7,6 +7,7 @@ import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { User } from './entities/user.entity.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
 @Controller('user')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -15,8 +16,8 @@ export class UserController {
 
   @Get()
   @Roles([Role.ADMIN])
-  findAll() {
-    return this.userService.findAll();
+  findAll(@Query() query: PaginationDto) {
+    return this.userService.findAll(query);
   }
 
   @Get('profile')

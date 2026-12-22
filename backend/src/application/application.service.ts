@@ -6,6 +6,8 @@ import { Application } from './entities/application.entity.js';
 import { Repository } from 'typeorm';
 import { EnvironmentService } from '@/environment/environment.service.js';
 import { ServerService } from '@/server/server.service.js';
+import { paginate } from '@/common/pagination/paginate.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
 @Injectable()
 export class ApplicationService {
@@ -27,8 +29,13 @@ export class ApplicationService {
     return await this.applicationRepo.save({ ...createApplicationDto, environment, server })
   }
 
-  async findAll() {
-    return await this.applicationRepo.find({ relations: { environment: true, server: true } })
+  async findAll(query: PaginationDto) {
+    return paginate(this.applicationRepo, query,
+      {
+        order: { createdAt: 'DESC' },
+        relations: { environment: true, server: true }
+      }
+    )
   }
 
   async findOne(id: number) {

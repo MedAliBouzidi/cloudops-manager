@@ -1,4 +1,4 @@
-import { Controller, Get, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Query } from '@nestjs/common';
 import { AlertService } from './alert.service.js';
 import { UpdateAlertDto } from './dto/update-alert.dto.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
@@ -6,6 +6,7 @@ import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { Role } from '@/user/enums/role.enum.js';
 import { UpdateAlertStatusDto } from './dto/update-alert-status.dto.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
 @Controller('alert')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -13,8 +14,8 @@ export class AlertController {
   constructor(private readonly alertService: AlertService) { }
 
   @Get()
-  findAll() {
-    return this.alertService.findAll();
+  findAll(@Query() query: PaginationDto) {
+    return this.alertService.findAll(query);
   }
 
   @Get(':id')

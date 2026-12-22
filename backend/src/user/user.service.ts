@@ -6,6 +6,8 @@ import { User } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
 import { TeamService } from '@/team/team.service.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { paginate } from '@/common/pagination/paginate.js';
 
 @Injectable()
 export class UserService {
@@ -16,8 +18,8 @@ export class UserService {
     return await this.userRepo.save(createUserDto);
   }
 
-  async findAll() {
-    return await this.userRepo.find();
+  async findAll(query: PaginationDto) {
+    return await paginate(this.userRepo, query, { order: { createdAt: 'DESC' } });
   }
 
 

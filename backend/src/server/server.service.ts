@@ -5,6 +5,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Server } from './entities/server.entity.js';
 import { Repository } from 'typeorm';
 import { ProjectService } from '@/project/project.service.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { paginate } from '@/common/pagination/paginate.js';
 
 @Injectable()
 export class ServerService {
@@ -16,8 +18,8 @@ export class ServerService {
     return await this.serverRepo.save({ ...createServerDto, project });
   }
 
-  async findAll() {
-    return await this.serverRepo.find({ relations: { project: true } });
+  async findAll(query: PaginationDto) {
+    return await paginate(this.serverRepo, query, { order: { createdAt: 'DESC' }, relations: { project: true } });
   }
 
   async findOne(id: number) {
