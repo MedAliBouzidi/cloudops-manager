@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Query } from '@nestjs/common';
 import { AlertRuleService } from './alert-rule.service.js';
 import { CreateAlertRuleDto } from './dto/create-alert-rule.dto.js';
 import { UpdateAlertRuleDto } from './dto/update-alert-rule.dto.js';
@@ -6,6 +6,7 @@ import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { Role } from '@/user/enums/role.enum.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
 @Controller('alert-rule')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -19,8 +20,8 @@ export class AlertRuleController {
   }
 
   @Get()
-  findAll() {
-    return this.alertRuleService.findAll()
+  findAll(@Query() query: PaginationDto) {
+    return this.alertRuleService.findAll(query)
   }
 
   @Get(':id')

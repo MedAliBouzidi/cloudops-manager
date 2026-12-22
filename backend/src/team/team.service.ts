@@ -4,6 +4,8 @@ import { UpdateTeamDto } from './dto/update-team.dto.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Team } from './entities/team.entity.js';
 import { Repository } from 'typeorm';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { paginate } from '@/common/pagination/paginate.js';
 
 @Injectable()
 export class TeamService {
@@ -13,8 +15,8 @@ export class TeamService {
     return await this.teamRepo.save(createTeamDto);
   }
 
-  async findAll() {
-    return await this.teamRepo.find()
+  async findAll(query: PaginationDto) {
+    return await paginate(this.teamRepo, query, { order: { createdAt: 'DESC' } })
   }
 
   async findOne(id: number) {

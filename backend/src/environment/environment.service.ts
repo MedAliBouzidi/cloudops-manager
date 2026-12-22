@@ -5,6 +5,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Environment } from './entities/environment.entity.js';
 import { Repository } from 'typeorm';
 import { ProjectService } from '@/project/project.service.js';
+import { paginate } from '@/common/pagination/paginate.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
 @Injectable()
 export class EnvironmentService {
@@ -21,8 +23,8 @@ export class EnvironmentService {
     })
   }
 
-  async findAll() {
-    return await this.environmentRepo.find()
+  async findAll(query: PaginationDto) {
+    return paginate(this.environmentRepo, query)
   }
 
   async findOne(id: number) {

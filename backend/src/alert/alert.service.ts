@@ -6,6 +6,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Alert } from './entities/alert.entity.js';
 import { Repository } from 'typeorm';
 import { AlertRuleService } from '@/alert-rule/alert-rule.service.js';
+import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { paginate } from '@/common/pagination/paginate.js';
 
 @Injectable()
 export class AlertService {
@@ -18,8 +20,11 @@ export class AlertService {
     return await this.alertRepo.save({ ...createAlertDto, alertRule });
   }
 
-  async findAll() {
-    return await this.alertRepo.find({ relations: { alertRule: true } });
+  async findAll(query: PaginationDto) {
+    return paginate(this.alertRepo, query, {
+      order: { createdAt: 'DESC' },
+      relations: { alertRule: true },
+    });
   }
 
   async findOne(id: number) {
