@@ -51,6 +51,6 @@ export class AlertRuleService {
 
   async remove(id: number) {
     const alertRule = await this.findOne(id)
-    return await this.alertRuleRepo.softRemove(alertRule)
+    return await this.alertRuleRepo.remove(alertRule)
   }
 }

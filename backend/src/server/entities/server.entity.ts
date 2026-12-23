@@ -1,6 +1,7 @@
 import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Project } from "@/project/entities/project.entity.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { ServerStatus } from "../enums/server-status.enum.js";
 
 @Entity('servers')
 export class Server extends TimeStamp {
@@ -28,8 +29,12 @@ export class Server extends TimeStamp {
     @Column()
     ip: string
 
-    @Column()
-    status: string
+    @Column({
+        type: 'enum',
+        enum: ServerStatus,
+        default: ServerStatus.UP
+    })
+    status: ServerStatus
 
     @ManyToOne(() => Project, (project) => project.id, {
         nullable: true,

@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { ServerStatus } from "../enums/server-status.enum.js";
 
 export class CreateServerDto {
     @IsNotEmpty()
@@ -26,9 +27,8 @@ export class CreateServerDto {
     @IsString()
     ip: string
 
-    @IsNotEmpty()
-    @IsString()
-    status: string
+    @IsEnum(ServerStatus)
+    status: ServerStatus
 
     @IsNumber()
     @IsOptional()

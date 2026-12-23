@@ -14,6 +14,7 @@ import { AlertModule } from './alert/alert.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { TokenMiddleware } from './common/middlewares/token.middleware.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     AlertRuleModule,
     AlertModule,
     AuthModule,
+    DashboardModule,
   ],
   controllers: [],
   providers: [],
