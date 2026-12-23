@@ -9,5 +9,6 @@ import { AlertRuleModule } from '@/alert-rule/alert-rule.module.js';
   imports: [TypeOrmModule.forFeature([Alert]), AlertRuleModule],
   controllers: [AlertController],
   providers: [AlertService],
+  exports: [AlertService],
 })
 export class AlertModule { }
