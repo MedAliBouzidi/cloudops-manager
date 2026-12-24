@@ -4,10 +4,13 @@ import { Metric } from './entities/metric.entity.js';
 import { Repository } from 'typeorm';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 import { paginate } from '@/common/pagination/paginate.js';
+import { ServerService } from '@/server/server.service.js';
 
 @Injectable()
 export class MetricService {
   @InjectRepository(Metric) private metricRepo: Repository<Metric>
+
+  constructor(private readonly serverService: ServerService) { }
 
   async findAll(query: PaginationDto) {
     return paginate(this.metricRepo, query, {
@@ -16,14 +19,22 @@ export class MetricService {
     })
   }
 
-  async findOne(id: number) {
-    const metric = await this.metricRepo.findOne({ where: { id }, relations: { server: true } })
-    if (!metric) throw new NotFoundException(`Metric not found`)
-    return metric
+  async findByServer(serverId: number, query: PaginationDto) {
+    await this.serverService.findOne(serverId);
+    return paginate(this.metricRepo, query, {
+      where: { serverId },
+      order: { timestamp: 'DESC' },
+    });
   }
 
-  async remove(id: number) {
-    const metric = await this.findOne(id)
-    return await this.metricRepo.remove(metric)
+  async findLatestByServer(serverId: number) {
+    await this.serverService.findOne(serverId);
+
+    const metric = await this.metricRepo.findOne({
+      where: { serverId },
+      order: { timestamp: 'DESC' },
+    });
+    if (!metric) throw new NotFoundException('No metrics for this server yet');
+    return metric;
   }
 }

@@ -39,9 +39,30 @@ export class ApplicationService {
   }
 
   async findOne(id: number) {
-    const application = await this.applicationRepo.findOne({ where: { id }, relations: { environment: true, server: true } })
+    const application = await this.applicationRepo.findOne({
+      where: { id },
+      relations: { environment: true, server: true }
+    })
     if (!application) throw new NotFoundException("Application not found")
     return application
+  }
+
+  async findByServer(serverId: number, query: PaginationDto) {
+    await this.serverService.findOne(serverId);
+    return paginate(this.applicationRepo, query, {
+      where: { server: { id: serverId } },
+      order: { createdAt: 'DESC' },
+      relations: { environment: true },
+    });
+  }
+
+  async findByEnvironment(environmentId: number, query: PaginationDto) {
+    await this.environmentService.findOne(environmentId);
+    return paginate(this.applicationRepo, query, {
+      where: { environment: { id: environmentId } },
+      order: { createdAt: 'DESC' },
+      relations: { server: true },
+    });
   }
 
   async update(id: number, updateApplicationDto: UpdateApplicationDto) {

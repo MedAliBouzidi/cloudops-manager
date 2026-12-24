@@ -22,7 +22,6 @@ export class UserService {
     return await paginate(this.userRepo, query, { order: { createdAt: 'DESC' } });
   }
 
-
   async findOne(id: number) {
     const user = await this.userRepo.findOne({
       where: { id },
@@ -30,6 +29,19 @@ export class UserService {
     })
     if (!user) throw new NotFoundException("User not found");
     return user;
+  }
+
+  async findByTeam(teamId: number, query: PaginationDto) {
+    await this.teamService.findOne(teamId);
+    return paginate(this.userRepo, query, {
+      where: { teams: { id: teamId } },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findTeams(userId: number) {
+    const user = await this.findOne(userId);
+    return user.teams;
   }
 
   async getProfile(id: number) {
@@ -46,6 +58,16 @@ export class UserService {
     if (alreadyAssigned) throw new ConflictException('User is already in this team');
 
     user.teams.push(team)
+    return this.userRepo.save(user);
+  }
+
+  async removeUserFromTeam(userId: number, teamId: number) {
+    const user = await this.findOne(userId);
+
+    const teams = user.teams.filter((team) => team.id !== teamId);
+    if (teams.length === user.teams.length) throw new NotFoundException('User is not in this team');
+
+    user.teams = teams;
     return this.userRepo.save(user);
   }
 

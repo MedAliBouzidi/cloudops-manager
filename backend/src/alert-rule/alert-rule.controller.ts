@@ -7,29 +7,27 @@ import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { Role } from '@/user/enums/role.enum.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { OmitType } from '@nestjs/mapped-types';
 
-@Controller('alert-rule')
+class CreateServerAlertRuleDto extends OmitType(CreateAlertRuleDto, ['serverId'] as const) { }
+
+@Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles([Role.ADMIN, Role.DEVOPS])
 export class AlertRuleController {
   constructor(private readonly alertRuleService: AlertRuleService) { }
 
-  @Post()
-  create(@Body() createAlertRuleDto: CreateAlertRuleDto) {
-    return this.alertRuleService.create(createAlertRuleDto)
-  }
-
-  @Get()
+  @Get('alert-rule')
   findAll(@Query() query: PaginationDto) {
     return this.alertRuleService.findAll(query)
   }
 
-  @Get(':id')
+  @Get('alert-rule/:id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.alertRuleService.findOne(id);
   }
 
-  @Patch(':id')
+  @Patch('alert-rule/:id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateAlertRuleDto: UpdateAlertRuleDto
@@ -37,8 +35,24 @@ export class AlertRuleController {
     return this.alertRuleService.update(id, updateAlertRuleDto);
   }
 
-  @Delete(':id')
+  @Delete('alert-rule/:id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.alertRuleService.remove(id);
+  }
+
+  @Get('server/:serverId/alert-rule')
+  findByServer(
+    @Param('serverId', ParseIntPipe) serverId: number,
+    @Query() query: PaginationDto
+  ) {
+    return this.alertRuleService.findByServer(serverId, query);
+  }
+
+  @Post('server/:serverId/alert-rule')
+  createForServer(
+    @Param('serverId', ParseIntPipe) serverId: number,
+    @Body() dto: CreateServerAlertRuleDto
+  ) {
+    return this.alertRuleService.create({ ...dto, serverId });
   }
 }

@@ -19,13 +19,24 @@ export class ServerService {
   }
 
   async findAll(query: PaginationDto) {
-    return await paginate(this.serverRepo, query, { order: { createdAt: 'DESC' }, relations: { project: true } });
+    return await paginate(this.serverRepo, query, {
+      order: { createdAt: 'DESC' },
+      relations: { project: true }
+    });
   }
 
   async findOne(id: number) {
     const server = await this.serverRepo.findOne({ where: { id }, relations: { project: true } });
     if (!server) throw new NotFoundException(`Server not found`);
     return server;
+  }
+
+  async findByProject(projectId: number, query: PaginationDto) {
+    await this.projectService.findOne(projectId);
+    return paginate(this.serverRepo, query, {
+      where: { project: { id: projectId } },
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async update(id: number, updateServerDto: UpdateServerDto) {
