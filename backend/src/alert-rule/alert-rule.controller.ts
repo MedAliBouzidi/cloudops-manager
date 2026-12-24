@@ -5,7 +5,7 @@ import { UpdateAlertRuleDto } from './dto/update-alert-rule.dto.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 import { OmitType } from '@nestjs/mapped-types';
 
@@ -13,7 +13,7 @@ class CreateServerAlertRuleDto extends OmitType(CreateAlertRuleDto, ['serverId']
 
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles([Role.ADMIN, Role.DEVOPS])
+@Roles([UserRole.ADMIN, UserRole.DEVOPS])
 export class AlertRuleController {
   constructor(private readonly alertRuleService: AlertRuleService) { }
 

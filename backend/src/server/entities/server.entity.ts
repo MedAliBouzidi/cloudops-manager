@@ -1,7 +1,7 @@
 import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Project } from "@/project/entities/project.entity.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { ServerStatus } from "../enums/server-status.enum.js";
+import { ServerStatus } from "../../common/enums/server-status.enum.js";
 
 @Entity('servers')
 export class Server extends TimeStamp {

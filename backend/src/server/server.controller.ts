@@ -5,7 +5,7 @@ import { UpdateServerDto } from './dto/update-server.dto.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 import { OmitType } from '@nestjs/mapped-types';
 
@@ -17,7 +17,7 @@ export class ServerController {
   constructor(private readonly serverService: ServerService) { }
 
   @Post('server')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   create(@Body() createServerDto: CreateServerDto) {
     return this.serverService.create(createServerDto);
   }
@@ -33,13 +33,13 @@ export class ServerController {
   }
 
   @Patch('server/:id')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   update(@Param('id', ParseIntPipe) id: number, @Body() updateServerDto: UpdateServerDto) {
     return this.serverService.update(id, updateServerDto);
   }
 
   @Delete('server/:id')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.serverService.remove(id);
   }
@@ -53,7 +53,7 @@ export class ServerController {
   }
 
   @Post('project/:projectId/server')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   createForProject(
     @Param('projectId', ParseIntPipe) projectId: number,
     @Body() dto: CreateProjectServerDto

@@ -6,7 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from '@/user/entities/user.entity.js';
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { LoginDto } from './dto/login.dto.js';
 
 @Injectable()
@@ -21,7 +21,7 @@ export class AuthService {
         const usersCount = await this.userRep.count();
 
         const assignedRole =
-            usersCount === 0 ? Role.ADMIN : Role.VIEWER;
+            usersCount === 0 ? UserRole.ADMIN : UserRole.VIEWER;
         let newUser = this.userRep.create({
             email: createUserDto.email,
             fullName: createUserDto.fullName,

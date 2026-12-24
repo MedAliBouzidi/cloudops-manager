@@ -1,11 +1,11 @@
 import { Alert } from '@/alert/entities/alert.entity.js';
-import { Severity } from '@/alert/enums/severity.enum.js';
-import { AlertStatus } from '@/alert/enums/status.enum.js';
+import { AlertSeverity } from '@/common/enums/severity.enum.js';
+import { AlertStatus } from '@/common/enums/status.enum.js';
 import { Application } from '@/application/entities/application.entity.js';
 import { Metric } from '@/metric/entities/metric.entity.js';
 import { Project } from '@/project/entities/project.entity.js';
 import { Server } from '@/server/entities/server.entity.js';
-import { ServerStatus } from '@/server/enums/server-status.enum.js';
+import { ServerStatus } from '@/common/enums/server-status.enum.js';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -32,7 +32,7 @@ export class DashboardService {
 
         const up = latestMetrics.filter((m) => m.isUp);
         const byStatus = Object.fromEntries(statusRows.map((r) => [r.status, Number(r.count)]));
-        const bySeverity: Record<Severity, number> = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
+        const bySeverity: Record<AlertSeverity, number> = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
         for (const row of severityRows) bySeverity[row.severity] = Number(row.count);
 
         return {
@@ -97,7 +97,7 @@ export class DashboardService {
             .select('alert.severity', 'severity')
             .addSelect('COUNT(*)', 'count')
             .groupBy('alert.severity')
-            .getRawMany<{ severity: Severity; count: string }>();
+            .getRawMany<{ severity: AlertSeverity; count: string }>();
     }
 
     private findRecentActiveAlerts() {

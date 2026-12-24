@@ -1,8 +1,8 @@
 import { AlertRule } from "@/alert-rule/entities/alert-rule.entity.js";
 import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { Severity } from "../enums/severity.enum.js";
-import { AlertStatus } from "../enums/status.enum.js";
+import { AlertSeverity } from "../../common/enums/severity.enum.js";
+import { AlertStatus } from "../../common/enums/status.enum.js";
 
 @Entity('alerts')
 export class Alert extends TimeStamp {
@@ -14,10 +14,10 @@ export class Alert extends TimeStamp {
 
     @Column({
         type: 'enum',
-        enum: Severity,
-        default: Severity.MEDIUM
+        enum: AlertSeverity,
+        default: AlertSeverity.MEDIUM
     })
-    severity: Severity
+    severity: AlertSeverity
 
     @Column({
         type: 'enum',
