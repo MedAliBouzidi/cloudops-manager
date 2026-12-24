@@ -9,38 +9,29 @@ import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
-@Controller('user')
+@Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UserController {
   constructor(private readonly userService: UserService) { }
 
-  @Get()
+  @Get('user')
   @Roles([Role.ADMIN])
   findAll(@Query() query: PaginationDto) {
     return this.userService.findAll(query);
   }
 
-  @Get('profile')
+  @Get('user/profile')
   getProfile(@CurrentUser() user: User) {
     return this.userService.getProfile(user.id);
   }
 
-  @Get(':id')
+  @Get('user/:id')
   @Roles([Role.ADMIN])
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
   }
 
-  @Post(':id/team/:teamId')
-  @Roles([Role.ADMIN])
-  assignUserToTeam(
-    @Param('id', ParseIntPipe) id: number,
-    @Param('teamId', ParseIntPipe) teamId: number
-  ) {
-    return this.userService.assignUserToTeam(id, teamId);
-  }
-
-  @Patch(':id')
+  @Patch('user/:id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUserDto: UpdateUserDto,
@@ -50,10 +41,46 @@ export class UserController {
     return this.userService.update(id, updateUserDto);
   }
 
-  @Delete(':id')
+  @Delete('user/:id')
   remove(@Param('id', ParseIntPipe) id: number, @CurrentUser() currentUser: User) {
     this.assertAdminOrSelf(currentUser, id);
     return this.userService.remove(id);
+  }
+
+  @Post('team/:teamId/user/:userId')
+  @Roles([Role.ADMIN])
+  assignUserToTeam(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Param('teamId', ParseIntPipe) teamId: number
+  ) {
+    return this.userService.assignUserToTeam(userId, teamId);
+  }
+
+  @Delete('team/:teamId/user/:userId')
+  @Roles([Role.ADMIN])
+  removeUserFromTeam(
+    @Param('teamId', ParseIntPipe) teamId: number,
+    @Param('userId', ParseIntPipe) userId: number
+  ) {
+    return this.userService.removeUserFromTeam(userId, teamId);
+  }
+
+  @Get('team/:teamId/user')
+  @Roles([Role.ADMIN])
+  findByTeam(
+    @Param('teamId', ParseIntPipe) teamId: number,
+    @Query() query: PaginationDto
+  ) {
+    return this.userService.findByTeam(teamId, query);
+  }
+
+  @Get('user/:userId/team')
+  findTeams(
+    @Param('userId', ParseIntPipe) userId: number,
+    @CurrentUser() currentUser: User
+  ) {
+    this.assertAdminOrSelf(currentUser, userId);
+    return this.userService.findTeams(userId);
   }
 
   private assertAdminOrSelf(user: User, targetId: number) {

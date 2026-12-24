@@ -8,11 +8,16 @@ import { Repository } from 'typeorm';
 import { AlertRuleService } from '@/alert-rule/alert-rule.service.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 import { paginate } from '@/common/pagination/paginate.js';
+import { ServerService } from '@/server/server.service.js';
 
 @Injectable()
 export class AlertService {
   @InjectRepository(Alert) private alertRepo: Repository<Alert>
-  constructor(private readonly alertsRuleService: AlertRuleService) { }
+
+  constructor(
+    private readonly alertsRuleService: AlertRuleService,
+    private readonly serverService: ServerService,
+  ) { }
 
   // used only by scheduled tasks
   async create(createAlertDto: CreateAlertDto) {
@@ -28,9 +33,29 @@ export class AlertService {
   }
 
   async findOne(id: number) {
-    const alert = await this.alertRepo.findOne({ where: { id }, relations: { alertRule: true } });
+    const alert = await this.alertRepo.findOne({
+      where: { id },
+      relations: { alertRule: true }
+    });
     if (!alert) throw new NotFoundException(`Alert not found`);
     return alert;
+  }
+
+  async findByAlertRule(alertRuleId: number, query: PaginationDto) {
+    await this.alertsRuleService.findOne(alertRuleId);
+    return paginate(this.alertRepo, query, {
+      where: { alertRule: { id: alertRuleId } },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async findByServer(serverId: number, query: PaginationDto) {
+    await this.serverService.findOne(serverId);
+    return paginate(this.alertRepo, query, {
+      where: { alertRule: { server: { id: serverId } } },
+      order: { createdAt: 'DESC' },
+      relations: { alertRule: true },
+    });
   }
 
   async update(id: number, updateAlertDto: UpdateAlertDto) {

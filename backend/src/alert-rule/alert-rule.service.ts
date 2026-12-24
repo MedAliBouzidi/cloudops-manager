@@ -29,9 +29,19 @@ export class AlertRuleService {
   }
 
   async findOne(id: number) {
-    const alertRule = await this.alertRuleRepo.findOne({ where: { id }, relations: { server: true } })
+    const alertRule = await this.alertRuleRepo.findOne({
+      where: { id },
+      relations: { server: true }
+    })
     if (!alertRule) throw new NotFoundException(`Alert rule not found`)
     return alertRule
+  }
+
+  async findByServer(serverId: number, query: PaginationDto) {
+    await this.serverService.findOne(serverId);
+    return paginate(this.alertRuleRepo, query, {
+      where: { server: { id: serverId } },
+    });
   }
 
   async update(id: number, updateAlertRuleDto: UpdateAlertRuleDto) {

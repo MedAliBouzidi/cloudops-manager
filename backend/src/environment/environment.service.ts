@@ -36,6 +36,13 @@ export class EnvironmentService {
     return environment
   }
 
+  async findByProject(projectId: number, query: PaginationDto) {
+    await this.projectService.findOne(projectId);
+    return paginate(this.environmentRepo, query, {
+      where: { project: { id: projectId } },
+    });
+  }
+
   async update(id: number, updateEnvironmentDto: UpdateEnvironmentDto) {
     const environment = await this.environmentRepo.preload({
       id,

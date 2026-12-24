@@ -7,37 +7,51 @@ import { Role } from '@/user/enums/role.enum.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { OmitType } from '@nestjs/mapped-types';
 
-@Controller('environment')
+class CreateProjectEnvironmentDto extends OmitType(CreateEnvironmentDto, ['projectId'] as const) { }
+
+@Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles([Role.ADMIN])
 export class EnvironmentController {
   constructor(private readonly environmentService: EnvironmentService) { }
 
-  @Post()
-  create(@Body() createEnvironmentDto: CreateEnvironmentDto) {
-    return this.environmentService.create(createEnvironmentDto);
-  }
-
-  @Get()
+  @Get('environment')
   findAll(@Query() query: PaginationDto) {
     return this.environmentService.findAll(query);
   }
 
-  @Get(':id')
+  @Get('environment/:id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.environmentService.findOne(id);
   }
 
-  @Patch(':id')
+  @Patch('environment/:id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateEnvironmentDto: UpdateEnvironmentDto) {
     return this.environmentService.update(id, updateEnvironmentDto);
   }
 
-  @Delete(':id')
+  @Delete('environment/:id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.environmentService.remove(id);
+  }
+
+  @Get('project/:projectId/environment')
+  findByProject(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Query() query: PaginationDto
+  ) {
+    return this.environmentService.findByProject(projectId, query);
+  }
+
+  @Post('project/:projectId/environment')
+  createForProject(
+    @Param('projectId', ParseIntPipe) projectId: number,
+    @Body() dto: CreateProjectEnvironmentDto
+  ) {
+    return this.environmentService.create({ ...dto, projectId });
   }
 }

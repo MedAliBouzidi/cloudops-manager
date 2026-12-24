@@ -36,6 +36,14 @@ export class ProjectService {
     return project
   }
 
+  async findByTeam(teamId: number, query: PaginationDto) {
+    await this.teamService.findOne(teamId);
+    return paginate(this.projectRepo, query, {
+      where: { team: { id: teamId } },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
   async update(id: number, updateProjectDto: UpdateProjectDto) {
     const project = await this.projectRepo.preload({
       id,

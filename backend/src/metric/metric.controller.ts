@@ -1,29 +1,28 @@
-import { Controller, Get, Param, Delete, UseGuards, ParseIntPipe, Query } from '@nestjs/common';
+import { Controller, Get, UseGuards, Query, Param, ParseIntPipe } from '@nestjs/common';
 import { MetricService } from './metric.service.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
-import { RolesGuard } from '@/common/guards/roles.guard.js';
-import { Roles } from '@/common/decorators/roles.decorator.js';
-import { Role } from '@/user/enums/role.enum.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
-@Controller('metric')
-@UseGuards(JwtAuthGuard, RolesGuard)
+@Controller()
+@UseGuards(JwtAuthGuard)
 export class MetricController {
   constructor(private readonly metricService: MetricService) { }
 
-  @Get()
+  @Get('metric')
   findAll(@Query() query: PaginationDto) {
     return this.metricService.findAll(query);
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.metricService.findOne(id);
+  @Get('server/:serverId/metric')
+  findByServer(
+    @Param('serverId', ParseIntPipe) serverId: number,
+    @Query() query: PaginationDto
+  ) {
+    return this.metricService.findByServer(serverId, query);
   }
 
-  @Delete(':id')
-  @Roles([Role.ADMIN])
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.metricService.remove(id);
+  @Get('server/:serverId/metric/latest')
+  findLatestByServer(@Param('serverId', ParseIntPipe) serverId: number) {
+    return this.metricService.findLatestByServer(serverId);
   }
 }

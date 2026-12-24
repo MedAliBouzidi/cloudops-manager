@@ -135,11 +135,22 @@ export class MetricGeneratorJob {
             .replace(/[^\x20-\x7E]/g, '')
             .slice(0, 99)
 
-        await this.sns.send(new PublishCommand({
-            TopicArn: topicArn,
-            Subject: subject,
-            Message: this.buildEmailBody(alert, rule, reading),
-        }))
+        try {
+            await this.sns.send(new PublishCommand({
+                TopicArn: topicArn,
+                Subject: subject,
+                Message: this.buildEmailBody(alert, rule, reading),
+            }))
+        } catch (error) {
+            const { name, message, stack } = error as Error;
+
+            if (name === 'ExpiredToken' || name === 'ExpiredTokenException') {
+                this.logger.error(`Alert ${alert.id} not emailed: AWS token expired`);
+                return;
+            }
+
+            this.logger.error(`Alert ${alert.id} not emailed: ${name}: ${message}`, stack);
+        }
     }
 
     private buildEmailBody(alert: Alert, rule: AlertRule, reading: Reading) {

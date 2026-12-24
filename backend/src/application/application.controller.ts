@@ -7,37 +7,59 @@ import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
 import { Role } from '@/user/enums/role.enum.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { OmitType } from '@nestjs/mapped-types';
 
-@Controller('application')
+class CreateServerApplicationDto extends OmitType(CreateApplicationDto, ['serverId'] as const) { }
+
+@Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class ApplicationController {
   constructor(private readonly applicationService: ApplicationService) { }
 
-  @Post()
-  @Roles([Role.ADMIN, Role.DEVOPS])
-  create(@Body() createApplicationDto: CreateApplicationDto) {
-    return this.applicationService.create(createApplicationDto);
-  }
-
-  @Get()
+  @Get('application')
   findAll(@Query() query: PaginationDto) {
     return this.applicationService.findAll(query);
   }
 
-  @Get(':id')
+  @Get('application/:id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.applicationService.findOne(id);
   }
 
-  @Patch(':id')
+  @Patch('application/:id')
   @Roles([Role.ADMIN, Role.DEVOPS])
   update(@Param('id', ParseIntPipe) id: number, @Body() updateApplicationDto: UpdateApplicationDto) {
     return this.applicationService.update(id, updateApplicationDto);
   }
 
-  @Delete(':id')
+  @Delete('application/:id')
   @Roles([Role.ADMIN, Role.DEVOPS])
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.applicationService.remove(id);
+  }
+
+  @Get('environment/:environmentId/application')
+  findByEnvironment(
+    @Param('environmentId', ParseIntPipe) environmentId: number,
+    @Query() query: PaginationDto
+  ) {
+    return this.applicationService.findByEnvironment(environmentId, query);
+  }
+
+  @Get('server/:serverId/application')
+  findByServer(
+    @Param('serverId', ParseIntPipe) serverId: number,
+    @Query() query: PaginationDto
+  ) {
+    return this.applicationService.findByServer(serverId, query);
+  }
+
+  @Post('server/:serverId/application')
+  @Roles([Role.ADMIN, Role.DEVOPS])
+  createForServer(
+    @Param('serverId', ParseIntPipe) serverId: number,
+    @Body() dto: CreateServerApplicationDto
+  ) {
+    return this.applicationService.create({ ...dto, serverId });
   }
 }
