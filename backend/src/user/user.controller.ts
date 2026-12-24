@@ -2,7 +2,7 @@ import { Controller, Get, Body, Patch, Param, Delete, ParseIntPipe, ForbiddenExc
 import { UserService } from './user.service.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
-import { Role } from './enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { CurrentUser } from '@/common/decorators/current-user.decorator.js';
 import { User } from './entities/user.entity.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
@@ -15,7 +15,7 @@ export class UserController {
   constructor(private readonly userService: UserService) { }
 
   @Get('user')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   findAll(@Query() query: PaginationDto) {
     return this.userService.findAll(query);
   }
@@ -26,7 +26,7 @@ export class UserController {
   }
 
   @Get('user/:id')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
   }
@@ -48,7 +48,7 @@ export class UserController {
   }
 
   @Post('team/:teamId/user/:userId')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   assignUserToTeam(
     @Param('userId', ParseIntPipe) userId: number,
     @Param('teamId', ParseIntPipe) teamId: number
@@ -57,7 +57,7 @@ export class UserController {
   }
 
   @Delete('team/:teamId/user/:userId')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   removeUserFromTeam(
     @Param('teamId', ParseIntPipe) teamId: number,
     @Param('userId', ParseIntPipe) userId: number
@@ -66,7 +66,7 @@ export class UserController {
   }
 
   @Get('team/:teamId/user')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   findByTeam(
     @Param('teamId', ParseIntPipe) teamId: number,
     @Query() query: PaginationDto
@@ -84,7 +84,7 @@ export class UserController {
   }
 
   private assertAdminOrSelf(user: User, targetId: number) {
-    const isAdmin = user.role === Role.ADMIN;
+    const isAdmin = user.role === UserRole.ADMIN;
     const isSelf = user.id === targetId;
     if (!isAdmin && !isSelf) {
       throw new ForbiddenException('You are not allowed to perform this action on requested user.');

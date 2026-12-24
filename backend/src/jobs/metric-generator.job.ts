@@ -4,13 +4,13 @@ import { Cron, CronExpression } from '@nestjs/schedule'
 import { InjectRepository } from '@nestjs/typeorm'
 import { In, Not, Repository } from 'typeorm'
 import { AlertRule } from '@/alert-rule/entities/alert-rule.entity.js'
-import { MetricType } from '@/alert-rule/enums/metric-type.enum.js'
+import { MetricType } from '@/common/enums/metric-type.enum.js'
 import { AlertService } from '@/alert/alert.service.js'
 import { Alert } from '@/alert/entities/alert.entity.js'
-import { Severity } from '@/alert/enums/severity.enum.js'
-import { AlertStatus } from '@/alert/enums/status.enum.js'
+import { AlertSeverity } from '@/common/enums/severity.enum.js'
+import { AlertStatus } from '@/common/enums/status.enum.js'
 import { Server } from '@/server/entities/server.entity.js'
-import { ServerStatus } from '@/server/enums/server-status.enum.js'
+import { ServerStatus } from '@/common/enums/server-status.enum.js'
 import { Metric } from '@/metric/entities/metric.entity.js'
 import { PublishCommand, SNSClient } from '@aws-sdk/client-sns'
 
@@ -75,7 +75,7 @@ export class MetricGeneratorJob {
 
             const alert = await this.alertService.create({
                 message: this.buildMessage(rule, reading, serverNames.get(rule.server.id)!),
-                severity: rule.severity as Severity,
+                severity: rule.severity as AlertSeverity,
                 status: AlertStatus.PENDING,
                 alertRuleId: rule.id,
             });

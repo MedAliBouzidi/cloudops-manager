@@ -1,6 +1,6 @@
-import { Severity } from '@/alert/enums/severity.enum.js';
+import { AlertSeverity } from '@/common/enums/severity.enum.js';
 import { IsEnum, IsNumber, IsOptional } from 'class-validator';
-import { MetricType } from '../enums/metric-type.enum.js';
+import { MetricType } from '../../common/enums/metric-type.enum.js';
 
 export class UpdateAlertRuleDto {
     @IsEnum(MetricType)
@@ -10,9 +10,9 @@ export class UpdateAlertRuleDto {
     @IsNumber()
     threshold: number
 
-    @IsEnum(Severity)
+    @IsEnum(AlertSeverity)
     @IsOptional()
-    severity: Severity
+    severity: AlertSeverity
 
     @IsNumber()
     @IsOptional()

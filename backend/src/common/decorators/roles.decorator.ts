@@ -1,4 +1,4 @@
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { Reflector } from '@nestjs/core';
 
-export const Roles = Reflector.createDecorator<Role[]>();
+export const Roles = Reflector.createDecorator<UserRole[]>();

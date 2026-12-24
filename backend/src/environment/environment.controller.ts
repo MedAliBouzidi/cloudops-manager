@@ -3,7 +3,7 @@ import { EnvironmentService } from './environment.service.js';
 import { CreateEnvironmentDto } from './dto/create-environment.dto.js';
 import { UpdateEnvironmentDto } from './dto/update-environment.dto.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
@@ -13,7 +13,7 @@ class CreateProjectEnvironmentDto extends OmitType(CreateEnvironmentDto, ['proje
 
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles([Role.ADMIN])
+@Roles([UserRole.ADMIN])
 export class EnvironmentController {
   constructor(private readonly environmentService: EnvironmentService) { }
 

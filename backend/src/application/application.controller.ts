@@ -5,7 +5,7 @@ import { UpdateApplicationDto } from './dto/update-application.dto.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 import { OmitType } from '@nestjs/mapped-types';
 
@@ -27,13 +27,13 @@ export class ApplicationController {
   }
 
   @Patch('application/:id')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   update(@Param('id', ParseIntPipe) id: number, @Body() updateApplicationDto: UpdateApplicationDto) {
     return this.applicationService.update(id, updateApplicationDto);
   }
 
   @Delete('application/:id')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.applicationService.remove(id);
   }
@@ -55,7 +55,7 @@ export class ApplicationController {
   }
 
   @Post('server/:serverId/application')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   createForServer(
     @Param('serverId', ParseIntPipe) serverId: number,
     @Body() dto: CreateServerApplicationDto

@@ -1,5 +1,5 @@
 import { IsEnum, IsNotEmpty, IsNumber, IsString } from "class-validator"
-import { EnvironmentType } from "../enums/type.enum.js"
+import { EnvironmentType } from "../../common/enums/environment-type.enum.js"
 
 export class CreateEnvironmentDto {
     @IsString()

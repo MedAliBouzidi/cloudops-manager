@@ -1,15 +1,15 @@
 import { IsString, IsEnum, IsNumber, IsOptional } from 'class-validator';
-import { Severity } from '../enums/severity.enum.js';
-import { AlertStatus } from '../enums/status.enum.js';
+import { AlertSeverity } from '../../common/enums/severity.enum.js';
+import { AlertStatus } from '../../common/enums/status.enum.js';
 
 export class UpdateAlertDto {
     @IsString()
     @IsOptional()
     message: string
 
-    @IsEnum(Severity)
+    @IsEnum(AlertSeverity)
     @IsOptional()
-    severity: Severity
+    severity: AlertSeverity
 
     @IsEnum(AlertStatus)
     @IsOptional()

@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { ApplicationStatus } from "../../common/enums/application-status.enum.js";
 
 export class CreateApplicationDto {
     @IsString()
@@ -9,9 +10,8 @@ export class CreateApplicationDto {
     @IsNotEmpty()
     version: string
 
-    @IsString()
-    @IsNotEmpty()
-    status: string
+    @IsEnum(ApplicationStatus)
+    status: ApplicationStatus
 
     @IsNumber()
     serverId: number;

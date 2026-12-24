@@ -4,7 +4,7 @@ import { UpdateAlertDto } from './dto/update-alert.dto.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { UpdateAlertStatusDto } from './dto/update-alert-status.dto.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 
@@ -24,25 +24,25 @@ export class AlertController {
   }
 
   @Patch('alert/:id')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   update(@Param('id', ParseIntPipe) id: number, @Body() updateAlertDto: UpdateAlertDto) {
     return this.alertService.update(id, updateAlertDto);
   }
 
   @Patch('alert/:id/status')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   updateStatus(@Param('id', ParseIntPipe) id: number, @Body() updateAlertDto: UpdateAlertStatusDto) {
     return this.alertService.updateStatus(id, updateAlertDto);
   }
 
   @Delete('alert/:id')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.alertService.remove(id);
   }
 
   @Get('alert-rule/:alertRuleId/alert')
-  @Roles([Role.ADMIN, Role.DEVOPS])
+  @Roles([UserRole.ADMIN, UserRole.DEVOPS])
   findByAlertRule(
     @Param('alertRuleId', ParseIntPipe) alertRuleId: number,
     @Query() query: PaginationDto

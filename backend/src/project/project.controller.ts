@@ -3,7 +3,7 @@ import { ProjectService } from './project.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
 import { Roles } from '@/common/decorators/roles.decorator.js';
-import { Role } from '@/user/enums/role.enum.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
@@ -27,7 +27,7 @@ export class ProjectController {
   }
 
   @Patch('project/:id')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateProjectDto: UpdateProjectDto
@@ -36,7 +36,7 @@ export class ProjectController {
   }
 
   @Delete('project/:id')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.projectService.remove(id);
   }
@@ -50,7 +50,7 @@ export class ProjectController {
   }
 
   @Post('team/:teamId/project')
-  @Roles([Role.ADMIN])
+  @Roles([UserRole.ADMIN])
   createForTeam(
     @Param('teamId', ParseIntPipe) teamId: number,
     @Body() dto: CreateTeamProjectDto

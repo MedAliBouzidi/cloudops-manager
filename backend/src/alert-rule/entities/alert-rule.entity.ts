@@ -1,6 +1,6 @@
 import { Server } from "@/server/entities/server.entity.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { MetricType } from "../enums/metric-type.enum.js";
+import { MetricType } from "../../common/enums/metric-type.enum.js";
 
 @Entity('alert-rules')
 export class AlertRule {

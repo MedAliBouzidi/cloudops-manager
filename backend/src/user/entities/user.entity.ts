@@ -1,5 +1,5 @@
 import { Column, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn } from "typeorm";
-import { Role } from "@/user/enums/role.enum.js";
+import { UserRole } from "@/common/enums/user-role.enum.js";
 import { TimeStamp } from "@/common/generics/timestamp.js";
 import { Team } from "@/team/entities/team.entity.js";
 
@@ -17,8 +17,8 @@ export class User extends TimeStamp {
     @Column()
     fullName: string
 
-    @Column({ type: "enum", enum: Role, default: Role.VIEWER })
-    role: Role
+    @Column({ type: "enum", enum: UserRole, default: UserRole.VIEWER })
+    role: UserRole
 
     @ManyToMany(() => Team, (team) => team.users)
     @JoinTable({

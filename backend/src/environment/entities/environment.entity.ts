@@ -1,6 +1,6 @@
 import { Project } from "@/project/entities/project.entity.js";
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { EnvironmentType } from "../enums/type.enum.js";
+import { EnvironmentType } from "../../common/enums/environment-type.enum.js";
 
 @Entity('environments')
 export class Environment {
