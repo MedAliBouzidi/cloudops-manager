@@ -31,12 +31,9 @@ export function LoginForm() {
             {state.error && (
                 <p role="alert" className="rounded-md bg-bad-bg px-3 py-2 text-sm text-bad">{state.error}</p>
             )}
-            <Button type="submit" disabled={pending} className="self-start">
+            <Button type="submit" disabled={pending} className="self-end">
                 {pending ? 'Signing in…' : 'Sign in'}
             </Button>
-            <p className="text-[13px] text-muted">
-                No account? <Link href="/register" className="font-medium text-accent hover:underline">Create one</Link>
-            </p>
         </form>
     );
 }
