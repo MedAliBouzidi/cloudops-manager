@@ -10,7 +10,8 @@ export function LoginForm() {
     const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
 
     return (
-        <form action={action} className="flex w-full max-w-[400px] flex-col gap-4 rounded-lg border border-line bg-surface p-8 text-ink">
+        <form action={action}
+            className="flex w-full max-w-[400px] flex-col gap-4 rounded-lg border border-line bg-surface p-8 text-ink">
             <h2 className="text-[15px] font-semibold">Sign in</h2>
             <Input
                 label="Email"
