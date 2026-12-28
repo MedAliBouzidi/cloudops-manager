@@ -21,7 +21,8 @@ export class AuthService {
                 id: true,
                 role: true,
                 email: true,
-                password: true
+                password: true,
+                fullName: true,
             }
         });
 
@@ -35,6 +36,7 @@ export class AuthService {
                 id: user.id,
                 role: user.role,
                 email: user.email,
+                fullName: user.fullName,
             });
             return { access_token: token };
         }
