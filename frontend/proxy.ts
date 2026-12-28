@@ -2,13 +2,13 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 export const AUTH_COOKIE = 'access_token';
 
-const PUBLIC_ROUTES = ['/login', '/register'];
+const PUBLIC_ROUTES = ['/login'];
 const ADMIN_ROUTES = ['/users'];
 
-type Session = { role: 'ADMIN' | 'DEVOPS' | 'VIEWER'; exp?: number };
+type Session = { fullName: string; email: string; role: 'ADMIN' | 'DEVOPS' | 'VIEWER'; exp?: number };
 
 // No signature check: only for redirects. The NestJS guards protect the data.
-function readSession(token?: string): Session | null {
+export function readSession(token?: string): Session | null {
     if (!token) return null;
     try {
         const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
