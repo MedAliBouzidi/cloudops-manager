@@ -8,11 +8,19 @@ import { User } from './entities/user.entity.js';
 import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
+import { CreateUserDto } from './dto/create-user.dto.js';
 
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UserController {
   constructor(private readonly userService: UserService) { }
+
+  @Post('user')
+  @Roles([UserRole.ADMIN])
+  async create(@Body() createUserDto: CreateUserDto) {
+    let data = await this.userService.create(createUserDto);
+    return { message: "User created successfully", result: data };
+  }
 
   @Get('user')
   @Roles([UserRole.ADMIN])

@@ -182,7 +182,8 @@ export class MetricGeneratorJob {
 
     private buildMetric(server: Server, timestamp: Date) {
         // servers have a 2% chance of a blip
-        const isUp = Math.random() > 0.02;
+        const isProd = this.configService.get<string>('NODE_ENV') === 'production';
+        const isUp = isProd || Math.random() > 0.02;
 
         if (!isUp) {
             return { serverId: server.id, cpuUsage: 0, ramUsage: 0, isUp, timestamp };

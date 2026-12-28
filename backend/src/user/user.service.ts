@@ -8,6 +8,7 @@ import * as bcrypt from 'bcrypt';
 import { TeamService } from '@/team/team.service.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 import { paginate } from '@/common/pagination/paginate.js';
+import { UserRole } from '@/common/enums/user-role.enum.js';
 
 @Injectable()
 export class UserService {
@@ -15,7 +16,18 @@ export class UserService {
   constructor(private teamService: TeamService) { }
 
   async create(createUserDto: CreateUserDto) {
-    return await this.userRepo.save(createUserDto);
+    const usersCount = await this.userRepo.count();
+    const assignedRole =
+      usersCount === 0 ? UserRole.ADMIN : UserRole.VIEWER;
+    let newUser = this.userRepo.create({
+      email: createUserDto.email,
+      fullName: createUserDto.fullName,
+      role: assignedRole,
+    });
+
+    newUser.password = await bcrypt.hash(createUserDto.password, 12);
+
+    return await this.userRepo.save(newUser);
   }
 
   async findAll(query: PaginationDto) {
