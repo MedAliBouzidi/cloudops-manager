@@ -28,7 +28,7 @@ export class AlertService {
   async findAll(query: PaginationDto) {
     return paginate(this.alertRepo, query, {
       order: { createdAt: 'DESC' },
-      relations: { alertRule: true },
+      relations: { alertRule: { server: true } },
     });
   }
 
