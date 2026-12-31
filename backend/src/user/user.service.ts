@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { Repository } from 'typeorm';
@@ -27,11 +27,15 @@ export class UserService {
 
     newUser.password = await bcrypt.hash(createUserDto.password, 12);
 
-    return await this.userRepo.save(newUser);
+    const { password, ...saved } = await this.userRepo.save(newUser);
+    return saved;
   }
 
   async findAll(query: PaginationDto) {
-    return await paginate(this.userRepo, query, { order: { createdAt: 'DESC' } });
+    return await paginate(this.userRepo, query, {
+      order: { createdAt: 'DESC' },
+      relations: { teams: true },
+    });
   }
 
   async findOne(id: number) {
@@ -70,7 +74,8 @@ export class UserService {
     if (alreadyAssigned) throw new ConflictException('User is already in this team');
 
     user.teams.push(team)
-    return this.userRepo.save(user);
+    const { password, ...saved } = await this.userRepo.save(user);
+    return saved;
   }
 
   async removeUserFromTeam(userId: number, teamId: number) {
@@ -80,21 +85,32 @@ export class UserService {
     if (teams.length === user.teams.length) throw new NotFoundException('User is not in this team');
 
     user.teams = teams;
-    return this.userRepo.save(user);
+    const { password, ...saved } = await this.userRepo.save(user);
+    return saved;
   }
 
   async update(id: number, updateUserDto: UpdateUserDto) {
     let user = await this.userRepo.preload({
-      id: id,
+      id,
       email: updateUserDto.email,
       fullName: updateUserDto.fullName,
     })
     if (!user) throw new NotFoundException("User not found")
+
     if (updateUserDto.password
-      && updateUserDto.newPassword
-      && updateUserDto.password === updateUserDto.newPassword)
+      && updateUserDto.confirmPassword
+      && updateUserDto.password === updateUserDto.confirmPassword)
       user.password = await bcrypt.hash(updateUserDto.password, 12);
-    return this.userRepo.save(user);
+
+    const { password, ...saved } = await this.userRepo.save(user);
+    return saved;
+  }
+
+  async updateRole(id: number, role: UserRole) {
+    const user = await this.findOne(id);
+    user.role = role;
+    const { password, ...saved } = await this.userRepo.save(user);
+    return saved;
   }
 
   async remove(id: number) {

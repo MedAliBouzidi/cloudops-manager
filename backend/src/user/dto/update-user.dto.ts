@@ -6,5 +6,5 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
     @IsOptional()
     @IsString()
     @MinLength(6, { message: "Password must be at least 6 characters long" })
-    newPassword?: string;
+    confirmPassword?: string;
 }

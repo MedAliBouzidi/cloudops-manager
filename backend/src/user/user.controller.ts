@@ -9,6 +9,7 @@ import { RolesGuard } from '@/common/guards/roles.guard.js';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard.js';
 import { PaginationDto } from '@/common/pagination/pagination.dto.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { UpdateRoleDto } from './dto/update-role.dto.js';
 
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -47,6 +48,18 @@ export class UserController {
   ) {
     this.assertAdminOrSelf(currentUser, id);
     return this.userService.update(id, updateUserDto);
+  }
+
+  @Patch('user/:id/role')
+  @Roles([UserRole.ADMIN])
+  updateRole(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() { role }: UpdateRoleDto,
+    @CurrentUser() currentUser: User
+  ) {
+    // an admin cannot demote themself, so there is always one admin left
+    if (currentUser.id === id) throw new ForbiddenException('You cannot change your own role.');
+    return this.userService.updateRole(id, role);
   }
 
   @Delete('user/:id')
