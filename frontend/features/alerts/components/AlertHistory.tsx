@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/Badge';
 import { AlertSeverity, AlertStatus } from '@/generics/enums';
 import { setAlertStatus } from '../actions';
 import type { Alert } from '../types';
-import { ActionForm } from './ActionForm';
+import { ActionForm } from '@/components/ui/ActionForm';
 
 const statusTone = {
     [AlertStatus.PENDING]: 'bad',

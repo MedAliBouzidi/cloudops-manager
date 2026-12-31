@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
-import type { ActionState } from '../types';
+import type { ActionState } from '@/generics/types/action-state';
 
 type Props = {
     action: (state: ActionState, form: FormData) => Promise<ActionState>;

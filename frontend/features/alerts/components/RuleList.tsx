@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge';
 import { AlertSeverity, MetricType } from '@/generics/enums';
 import { deleteRule, updateRule } from '../actions';
 import type { AlertRule } from '../types';
-import { ActionForm } from './ActionForm';
+import { ActionForm } from '@/components/ui/ActionForm';
 import { SeveritySelect, ThresholdInput } from './RuleFields';
 
 const link = 'cursor-pointer hover:text-accent';

@@ -5,7 +5,13 @@ export const AUTH_COOKIE = 'access_token';
 const PUBLIC_ROUTES = ['/login'];
 const ADMIN_ROUTES = ['/users'];
 
-type Session = { fullName: string; email: string; role: 'ADMIN' | 'DEVOPS' | 'VIEWER'; exp?: number };
+type Session = {
+    id: number;
+    fullName: string;
+    email: string;
+    role: 'ADMIN' | 'DEVOPS' | 'VIEWER';
+    exp?: number
+};
 
 // No signature check: only for redirects. The NestJS guards protect the data.
 export function readSession(token?: string): Session | null {
