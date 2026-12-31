@@ -1,14 +1,15 @@
 import { Alert } from '@/alert/entities/alert.entity.js';
+import { Application } from '@/application/entities/application.entity.js';
+import { ServerStatus } from '@/common/enums/server-status.enum.js';
 import { AlertSeverity } from '@/common/enums/severity.enum.js';
 import { AlertStatus } from '@/common/enums/status.enum.js';
-import { Application } from '@/application/entities/application.entity.js';
 import { Metric } from '@/metric/entities/metric.entity.js';
 import { Project } from '@/project/entities/project.entity.js';
 import { Server } from '@/server/entities/server.entity.js';
-import { ServerStatus } from '@/common/enums/server-status.enum.js';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Not, Repository } from 'typeorm';
+import { DashboardQueryDto } from './dto/dashboard-query.dto.js';
 
 @Injectable()
 export class DashboardService {
@@ -18,94 +19,96 @@ export class DashboardService {
     @InjectRepository(Metric) private metricRepo: Repository<Metric>
     @InjectRepository(Alert) private alertRepo: Repository<Alert>
 
+    async getDashboard(query: DashboardQueryDto = {}) {
+        const { projectId, environment, hours } = query;
+        const servers = await this.findServers(query);
+        const ids = servers.map((s) => s.id);
 
-    async getDashboard() {
-        const [projects, servers, statusRows, applications, latestMetrics, severityRows, recent] = await Promise.all([
-            this.projectRepo.count(),
-            this.serverRepo.count(),
-            this.countServersByStatus(),
-            this.countApplications(),
-            this.findLatestMetrics(),
-            this.countActiveAlertsBySeverity(),
-            this.findRecentActiveAlerts(),
+        const [projects, applications, latestMetrics, activeAlerts] = await Promise.all([
+            projectId || environment
+                ? new Set(servers.flatMap((s) => (s.project ? [s.project.id] : []))).size
+                : this.projectRepo.count(),
+            this.applicationRepo.count({
+                where: {
+                    server: { id: In(ids) },
+                    ...(environment && { environment: { type: environment } }),
+                },
+            }),
+            this.findLatestMetrics(ids),
+            this.alertRepo.find({
+                where: { status: Not(AlertStatus.RESOLVED), alertRule: { server: { id: In(ids) } } },
+                relations: { alertRule: { server: true } },
+                order: { createdAt: 'DESC' },
+            }),
         ]);
 
-        const up = latestMetrics.filter((m) => m.isUp);
-        const byStatus = Object.fromEntries(statusRows.map((r) => [r.status, Number(r.count)]));
+        const metrics = new Map(latestMetrics.map((m) => [m.serverId, m]));
+        const up = servers.flatMap((s) => {
+            const metric = metrics.get(s.id);
+            return metric?.isUp ? [metric] : [];
+        });
+
         const bySeverity: Record<AlertSeverity, number> = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
-        for (const row of severityRows) bySeverity[row.severity] = Number(row.count);
+        for (const alert of activeAlerts) bySeverity[alert.severity]++;
+
+        // the time range only limits the recent list: an old alert that is still active stays counted
+        const since = hours ? Date.now() - hours * 3_600_000 : 0;
 
         return {
-            counts: { projects, servers, applications },
+            counts: { projects, servers: servers.length, applications },
             servers: Object.fromEntries(
-                Object.values(ServerStatus).map((s) => [s.toLowerCase(), byStatus[s] || 0]),
+                Object.values(ServerStatus).map((s) => [s.toLowerCase(), servers.filter((x) => x.status === s).length]),
             ),
             usage: {
                 avgCpu: this.average(up.map((m) => m.cpuUsage)),
                 avgRam: this.average(up.map((m) => m.ramUsage)),
             },
+            fleet: servers.map(({ id, name, status }) => ({
+                id, name, status,
+                cpu: metrics.get(id)?.cpuUsage ?? null,
+                ram: metrics.get(id)?.ramUsage ?? null,
+            })),
             alerts: {
-                active: Object.values(bySeverity).reduce((sum, n) => sum + n, 0),
+                active: activeAlerts.length,
                 bySeverity,
-                recent: recent.map(({ id, message, severity, status, createdAt, alertRule }) => ({
-                    id, message, severity, status, createdAt,
-                    serverName: alertRule.server.name,
-                })),
+                recent: activeAlerts
+                    .filter((a) => a.createdAt.getTime() >= since)
+                    .slice(0, 5)
+                    .map(({ id, message, severity, status, createdAt, alertRule }) => ({
+                        id, message, severity, status, createdAt,
+                        serverName: alertRule.server.name,
+                    })),
             },
         }
     }
 
-    private countServersByStatus() {
-        return this.serverRepo
-            .createQueryBuilder('server') // skips soft-deleted servers
-            .select('server.status', 'status')
-            .addSelect('COUNT(*)', 'count')
-            .groupBy('server.status')
-            .getRawMany<{ status: string; count: string }>();
+    private async findServers({ projectId, environment }: DashboardQueryDto) {
+        const servers = await this.serverRepo.find({
+            where: projectId ? { project: { id: projectId } } : {},
+            relations: { project: true },
+            order: { name: 'ASC' },
+        });
+        if (!environment) return servers;
+
+        // a server belongs to an environment when it hosts an application of that environment
+        const applications = await this.applicationRepo.find({
+            where: { environment: { type: environment } },
+            relations: { server: true },
+        });
+        const ids = new Set(applications.map((a) => a.server?.id));
+        return servers.filter((s) => ids.has(s.id));
     }
 
-    private countApplications() {
-        return this.applicationRepo
-            .createQueryBuilder('app')
-            .innerJoin('app.server', 'server', 'server.deletedAt IS NULL')
-            .getCount();
-    }
-
-    private findLatestMetrics() {
-        return this.metricRepo
-            .createQueryBuilder('metric')
-            .innerJoin('metric.server', 'server', 'server.deletedAt IS NULL')
-            .where(`metric.id = (
-                SELECT m.id FROM metrics m
-                WHERE m.serverId = metric.serverId
-                ORDER BY m.timestamp DESC, m.id DESC
-                LIMIT 1
-            )`)
-            .getMany();
-    }
-
-    private activeAlerts() {
-        return this.alertRepo
-            .createQueryBuilder('alert')
-            .innerJoin('alert.alertRule', 'rule')
-            .innerJoin('rule.server', 'server', 'server.deletedAt IS NULL')
-            .where('alert.status != :resolved', { resolved: AlertStatus.RESOLVED });
-    }
-
-    private countActiveAlertsBySeverity() {
-        return this.activeAlerts()
-            .select('alert.severity', 'severity')
-            .addSelect('COUNT(*)', 'count')
-            .groupBy('alert.severity')
-            .getRawMany<{ severity: AlertSeverity; count: string }>();
-    }
-
-    private findRecentActiveAlerts() {
-        return this.activeAlerts()
-            .addSelect(['rule.id', 'server.id', 'server.name'])
-            .orderBy('alert.createdAt', 'DESC')
-            .take(5)
-            .getMany();
+    private async findLatestMetrics(serverIds: number[]) {
+        const latest = await Promise.all(
+            serverIds.map((serverId) =>
+                this.metricRepo.findOne({
+                    where: { serverId },
+                    order: { timestamp: 'DESC', id: 'DESC' }
+                }),
+            ),
+        );
+        return latest.filter((metric) => metric !== null);
     }
 
     private average(values: number[]) {
