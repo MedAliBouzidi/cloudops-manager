@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { Badge } from '@/components/ui/Badge';
 import { getMonitoring } from '@/features/monitoring/api';
 import { AutoRefresh } from '@/components/layout/AutoRefresh';
-import { StatCard } from '@/features/monitoring/components/StatCard';
+import { StatCard } from '@/components/ui/StatCard';
 import { UsageChart } from '@/features/monitoring/components/UsageChart';
 import { ApplicationStatus, MetricType, ServerStatus, UserRole } from '@/generics/enums';
 import { AUTH_COOKIE, readSession } from '@/proxy';

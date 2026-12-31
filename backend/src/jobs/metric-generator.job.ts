@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Cron, CronExpression } from '@nestjs/schedule'
 import { InjectRepository } from '@nestjs/typeorm'
-import { In, Not, Repository } from 'typeorm'
+import { In, LessThan, Not, Repository } from 'typeorm'
 import { AlertRule } from '@/alert-rule/entities/alert-rule.entity.js'
 import { MetricType } from '@/common/enums/metric-type.enum.js'
 import { AlertService } from '@/alert/alert.service.js'
@@ -33,7 +33,7 @@ export class MetricGeneratorJob {
         private readonly configService: ConfigService,
     ) { }
 
-    @Cron(CronExpression.EVERY_SECOND, {
+    @Cron(CronExpression.EVERY_5_SECONDS, {
         name: 'generate-metrics',
         waitForCompletion: true,
     })
@@ -52,6 +52,11 @@ export class MetricGeneratorJob {
 
         await this.evaluateAlerts(metrics, servers)
         await this.markServersDown(metrics);
+    }
+
+    @Cron(CronExpression.EVERY_10_MINUTES)
+    async purgeOldMetrics() {
+        await this.metricRepo.delete({ timestamp: LessThan(new Date(Date.now() - 3_600_000)) });
     }
 
     /** Raises an alert for each breached rule that has no unresolved alert yet */
