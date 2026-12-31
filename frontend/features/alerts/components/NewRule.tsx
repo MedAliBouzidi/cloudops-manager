@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { MetricType } from '@/generics/enums';
 import { createRule } from '../actions';
 import type { ServerOption } from '../types';
-import { ActionForm } from './ActionForm';
+import { ActionForm } from '@/components/ui/ActionForm';
 import { field, SeveritySelect, ThresholdInput } from './RuleFields';
 
 export function NewRule({ servers }: { servers: ServerOption[] }) {

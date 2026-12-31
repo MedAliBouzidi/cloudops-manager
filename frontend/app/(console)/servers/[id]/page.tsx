@@ -6,9 +6,12 @@ import { StatCard } from '@/components/ui/StatCard';
 import { UsageChart } from '@/features/monitoring/components/UsageChart';
 import { ApplicationStatus, MetricType, ServerStatus, UserRole } from '@/generics/enums';
 import { AUTH_COOKIE, readSession } from '@/proxy';
+import { notFound } from 'next/navigation';
 
 export default async function ServerMonitoringPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!/^\d+$/.test(id)) notFound();
+
   const role = readSession((await cookies()).get(AUTH_COOKIE)?.value)?.role;
   const { server, metrics, applications, rules } = await getMonitoring(id, role !== UserRole.VIEWER);
 
