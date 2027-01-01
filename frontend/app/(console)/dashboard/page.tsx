@@ -6,7 +6,8 @@ import { ServerTile } from '@/features/dashboard/components/ServerTile';
 import type { Dashboard, DashboardFilters } from '@/features/dashboard/types';
 import type { Paginated } from '@/generics/types/paginated';
 import { api } from '@/lib/api-client';
-import Link from 'next/link';
+import { Paginator } from '@/components/ui/Paginator';
+import { pageCount, toPage } from '@/lib/pagination';
 
 const PAGE_SIZE = 8;
 const card = 'rounded-lg border border-line bg-surface p-5';
@@ -23,10 +24,9 @@ export default async function DashboardPage({ searchParams }: {
     api<Paginated<{ id: number; name: string }>>('/project?limit=100'),
   ]);
   const { counts, servers, usage, alerts, fleet } = data;
-  const pages = Math.max(1, Math.ceil(fleet.length / PAGE_SIZE));
-  const page = Math.min(pages, Math.max(1, Math.floor(Number(pageParam)) || 1));
+  const pages = pageCount(fleet.length, PAGE_SIZE)
+  const page = toPage(pageParam)
   const visible = fleet.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const pageHref = (n: number) => `/dashboard?${new URLSearchParams({ ...filters, page: String(n) })}`;
   const percent = (value: number | null) => (value === null ? '–' : `${value}%`);
 
   const alertHint = `${alerts.bySeverity.CRITICAL} critical · ${alerts.bySeverity.HIGH} high · ${alerts.bySeverity.MEDIUM} medium · ${alerts.bySeverity.LOW} low`
@@ -57,11 +57,7 @@ export default async function DashboardPage({ searchParams }: {
           </div>
         )}
         {pages > 1 && (
-          <nav aria-label="Server pages" className="mt-3 flex items-center justify-center gap-3 text-[13px] text-muted">
-            {page > 1 && <Link href={pageHref(page - 1)} scroll={false} className="text-accent">Previous</Link>}
-            <span>Page {page} of {pages}</span>
-            {page < pages && <Link href={pageHref(page + 1)} scroll={false} className="text-accent">Next</Link>}
-          </nav>
+          <Paginator page={page} pages={pages} path="/dashboard" params={filters} />
         )}
       </section>
 
