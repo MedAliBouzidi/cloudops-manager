@@ -154,6 +154,11 @@ export class MetricGeneratorJob {
                 return;
             }
 
+            if (name === 'InvalidClientTokenId') {
+                this.logger.error(`Alert ${alert.id} not emailed: invalid AWS credentials`);
+                return;
+            }
+
             this.logger.error(`Alert ${alert.id} not emailed: ${name}: ${message}`, stack);
         }
     }
